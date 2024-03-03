@@ -1,6 +1,69 @@
 package org.twozeroseven;
 
-public class Players
-{
-    //...
+import java.io.*;
+import java.util.ArrayList;
+import java.util.List;
+
+public class Players {
+    private static List<Player> allPlayers = new ArrayList<>();
+    private static final String playersFile = "players.txt";
+
+    public static List<Player> getAllPlayers() {
+        return allPlayers;
+    }
+
+    public static void addPlayer(Player player) {
+        allPlayers.add(player);
+    }
+
+    public static void savePlayers() {
+        try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(playersFile))) {
+            oos.writeObject(allPlayers);
+            System.out.println("Players saved successfully.");
+        } catch (IOException e) {
+            System.err.println("Error saving players: " + e.getMessage());
+        }
+    }
+
+    public static Player findPlayer(Player player) {
+        for (Player p : allPlayers) {
+            if (p.equals(player)) {
+                return p;
+            }
+        }
+        return null;
+    }
+
+    public static int getAllPlayersBulls() {
+        int totalBulls = 0;
+        for (Player player : allPlayers) {
+            totalBulls += player.getBulls();
+        }
+        return totalBulls;
+    }
+
+    public static int getAllPlayersCows() {
+        int totalCows = 0;
+        for (Player player : allPlayers) {
+            totalCows += player.getCows();
+        }
+        return totalCows;
+    }
+
+    public static List<String> getAllPlayersSecretCodesAttempted() {
+        List<String> secretCodesAttempted = new ArrayList<>();
+        for (Player player : allPlayers) {
+            secretCodesAttempted.addAll(player.getSecretCodesAttempted());
+        }
+        return secretCodesAttempted;
+    }
+
+    public static List<String> getAllPlayersSecretCodesDeciphered() {
+        List<String> secretCodesDeciphered = new ArrayList<>();
+        for (Player player : allPlayers) {
+            secretCodesDeciphered.addAll(player.getSecretCodesDeciphered());
+        }
+        return secretCodesDeciphered;
+    }
 }
+
