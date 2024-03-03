@@ -2,11 +2,19 @@ package org.twozeroseven;
 
 public class Player
 {
-    public String username;
+    private String username;
     private int numberOfBulls;
     private int numberOfCows;
     private int codesAttempted;
     private int codesDeciphered;
+    public Player(String username) {
+        this.username = username;
+        numberOfBulls = 0;
+        numberOfCows = 0;
+        codesAttempted = 0;
+        codesDeciphered = 0;
+    }
+    public String getUsername() { return this.username; }
 
     public void updateBulls(int num)
     {
