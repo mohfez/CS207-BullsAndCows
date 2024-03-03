@@ -1,35 +1,23 @@
 package org.twozeroseven;
-
+import java.util.ArrayList;
 import java.util.Random;
-
 class LettersCode extends SecretCode {
-    // Constructor for generating a random letters code
-    public LettersCode(int length) {
-        super(generateRandomLettersCode(length));
-    }
+    Random rand; // cached for memory efficiency
+    IOManager io; // cached for memory efficiency
 
-    // Constructor for loading letters code from a file
-    public LettersCode(String file) {
-        super(loadLettersCodeFromFile(file));
-    }
-
-    // Method to generate a random letters code
-    private static String generateRandomLettersCode(int length) {
-        Random random = new Random();
-        StringBuilder sb = new StringBuilder(length);
-        for (int i = 0; i < length; i++) {
-            // Generate random letter (a-z) ASCII code 97-122
-            char randomChar = (char) (random.nextInt(26) + 'a');
-            sb.append(randomChar);
-        }
-        return sb.toString();
+    // constructor gets the relevant code added to its superclass' .decipheredCode property
+    public LettersCode() {
+        rand = new Random();
+        io = new IOManager();
+        this.setDecipheredCode(getRandomWord("words.txt"));
     }
 
     // Method to load letters code from a file
-    private static String loadLettersCodeFromFile(String file) {
-        // Implementation to load code from file goes here
-        // For simplicity, assume file reading and loading logic
-        // Return a dummy code for demonstration
-        return "dummycode";
+    private String getRandomWord(String file) {
+        ArrayList<String> words = io.getFileLines(file);
+        int len = (int)words.stream().count();
+        if (len == 0) return "";
+        int index = rand.nextInt(len);
+        return words.get(index);
     }
 }
