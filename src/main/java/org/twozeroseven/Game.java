@@ -81,6 +81,16 @@ public class Game
             }
         }
 
+        // checking for repetitions in the guess
+        for (int i = 0; i < guess.length(); i++) {
+            for (int j = i + 1; j < guess.length(); j++) {
+                if (guess.charAt(i) == guess.charAt(j)) {
+                    System.out.println("Invalid guess provided. Cannot contain repeated characters");
+                    return "invalid";
+                }
+            }
+        }
+
         int[] nums = new int[100];
         boolean[] found = new boolean[codeWord.getDecipheredCode().length()];
 
