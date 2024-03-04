@@ -33,14 +33,17 @@ public class Game
         System.out.println("Starting game. To undo guess, input /u, and to look at solution, /s");
         String prevGuess = "";
         boolean undo = false;
+        boolean not_first = false;
         while(true)
         {
-            String input = enterGuess(undo ? prevGuess : "");
-            undo = undoGuess(input, prevGuess);
+            String input = enterGuess();
+            undo = undoGuess(not_first, input, prevGuess);
             if(undo)
                 continue;
 
             if (input.equals("/s")) return showSolution();
+            not_first = true;
+            prevGuess = input;
 
             if(input.equals(codeWord))
             {
@@ -51,7 +54,6 @@ public class Game
             if(bc.equals("invalid"))
                 continue;
             System.out.printf("%s: %s\n", input, bullsAndCows(input));
-            prevGuess = input;
 
         }
     }
@@ -109,7 +111,7 @@ public class Game
         return "" + bulls + " bulls, " + cows + " cows";
     }
 
-    String enterGuess(String old)
+    String enterGuess()
     {
         Scanner scanner = new Scanner(System.in);  // Create a Scanner object
         System.out.println("Enter guess:");
@@ -119,14 +121,14 @@ public class Game
         return input;
     }
 
-    boolean undoGuess(String input, String prevGuess)
+    boolean undoGuess(boolean not_first, String input, String prevGuess)
     {
         if(input.equals("/u"))
         {
-            if (prevGuess.isEmpty()) {
-                System.out.println("You have not enterred a valid previous guess.");
+            if (not_first) {
+                System.out.printf("your previous guess was: %s\n", prevGuess);
             } else {
-                System.out.printf("your previous valid guess was: %s\n", prevGuess);
+                System.out.println("You have not entered a guess yet.");
             }
             return true;
         }
