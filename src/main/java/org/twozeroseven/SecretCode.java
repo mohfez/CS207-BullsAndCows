@@ -1,7 +1,7 @@
 package org.twozeroseven;
 
 public class SecretCode {
-    protected String decipheredCode;
+    private String decipheredCode;
 
     // Constructor
     public SecretCode(String decipheredCode) {

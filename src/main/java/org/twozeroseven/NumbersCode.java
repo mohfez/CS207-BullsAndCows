@@ -2,7 +2,7 @@ package org.twozeroseven;
 
 import java.util.Random;
 
-class NumbersCode extends SecretCode {
+public class NumbersCode extends SecretCode {
     // Constructor for generating a random numbers code
     public NumbersCode(int length) {
         this.setDecipheredCode(generateRandomNumbersCode(length));

@@ -1,35 +1,36 @@
 package org.twozeroseven;
-import java.util.ArrayList;
 import java.util.Scanner;  // Import the Scanner class
-import java.util.Random;
 import java.util.regex.Pattern;
 
 public class Game
 {
-    private String codeWord;
+    private SecretCode codeWord;
     private Player player;
     private String codeType;
+
     public Game(Player player, String type)
     {
         this.player = player;
         codeWord = requestCode(type);
         codeType = type;
     }
-    String requestCode(String codeType)
+
+    public SecretCode requestCode(String codeType)
     {
-        SecretCode code = new SecretCode();
         if(codeType.equals("word"))
         {
-            code = new LettersCode();
+            return new LettersCode();
         }
         else if(codeType.equals("number"))
         {
-            code = new NumbersCode(4);
+            return new NumbersCode(4);
         }
-        return code.getDecipheredCode();
+
+        return null;
     }
 
-    public boolean playGame() {
+    public boolean playGame()
+    {
         System.out.println("Starting game. To undo guess, input /u, and to look at solution, /s");
         String prevGuess = "";
         boolean undo = false;
@@ -45,7 +46,7 @@ public class Game
             not_first = true;
             prevGuess = input;
 
-            if(input.equals(codeWord))
+            if(input.equals(codeWord.getDecipheredCode()))
             {
                 System.out.printf("Nice! you got the correct word: %s\n", input);
                 return true;
@@ -58,7 +59,7 @@ public class Game
         }
     }
 
-    String bullsAndCows(String guess)
+    public String bullsAndCows(String guess)
     {
         if(guess.length() != 4)
         {
@@ -81,17 +82,17 @@ public class Game
         }
 
         int[] nums = new int[100];
-        boolean[] found = new boolean[codeWord.length()];
+        boolean[] found = new boolean[codeWord.getDecipheredCode().length()];
 
         for(int i = 0; i < 4; i++)
-            nums[codeWord.charAt(i)-'0']++;
+            nums[codeWord.getDecipheredCode().charAt(i)-'0']++;
 
         int cows = 0;
         int bulls = 0;
 
         for(int i = 0; i < 4; i++)
         {
-            if(codeWord.charAt(i) - guess.charAt(i) == 0)
+            if(codeWord.getDecipheredCode().charAt(i) - guess.charAt(i) == 0)
             {
                 bulls++;
                 found[i] = true;
@@ -111,7 +112,7 @@ public class Game
         return "" + bulls + " bulls, " + cows + " cows";
     }
 
-    String enterGuess()
+    public String enterGuess()
     {
         Scanner scanner = new Scanner(System.in);  // Create a Scanner object
         System.out.println("Enter guess:");
@@ -121,7 +122,7 @@ public class Game
         return input;
     }
 
-    boolean undoGuess(boolean not_first, String input, String prevGuess)
+    public boolean undoGuess(boolean not_first, String input, String prevGuess)
     {
         if(input.equals("/u"))
         {
@@ -135,9 +136,9 @@ public class Game
         return false;
     }
 
-    Boolean showSolution()
+    public Boolean showSolution()
     {
-        System.out.printf("The secret code word was %s\n", codeWord);
+        System.out.printf("The secret code word was %s\n", codeWord.getDecipheredCode());
         return false;
     }
 }
