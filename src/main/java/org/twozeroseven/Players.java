@@ -16,7 +16,7 @@ public class Players {
         allPlayers.add(player);
     }
 
-    public static void savePlayers() {
+    public static void savePlayers() { // replace with IOManager file handling later
         try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(playersFile))) {
             oos.writeObject(allPlayers);
             System.out.println("Players saved successfully.");
@@ -25,7 +25,7 @@ public class Players {
         }
     }
 
-    public static Player findPlayer(Player player) {
+    public static Player findPlayer(Player player) { // low priority, support .equals in Player later
         for (Player p : allPlayers) {
             if (p.equals(player)) {
                 return p;
@@ -34,7 +34,7 @@ public class Players {
         return null;
     }
 
-    public static int getAllPlayersBulls() {
+    public static int getAllPlayersBulls() { // fixing later
         int totalBulls = 0;
         for (Player player : allPlayers) {
             totalBulls += player.getBulls();
@@ -42,7 +42,7 @@ public class Players {
         return totalBulls;
     }
 
-    public static int getAllPlayersCows() {
+    public static int getAllPlayersCows() { // fixing later
         int totalCows = 0;
         for (Player player : allPlayers) {
             totalCows += player.getCows();
@@ -50,20 +50,19 @@ public class Players {
         return totalCows;
     }
 
-    public static List<String> getAllPlayersSecretCodesAttempted() {
+    public static List<String> getAllPlayersSecretCodesAttempted() { // fixing later
         List<String> secretCodesAttempted = new ArrayList<>();
-        for (Player player : allPlayers) {
+        /*for (Player player : allPlayers) {
             secretCodesAttempted.addAll(player.getSecretCodesAttempted());
-        }
+        }*/
         return secretCodesAttempted;
     }
 
-    public static List<String> getAllPlayersSecretCodesDeciphered() {
+    public static List<String> getAllPlayersSecretCodesDeciphered() { // fixing later
         List<String> secretCodesDeciphered = new ArrayList<>();
-        for (Player player : allPlayers) {
+        /* for (Player player : allPlayers) {
             secretCodesDeciphered.addAll(player.getSecretCodesDeciphered());
-        }
+        }*/
         return secretCodesDeciphered;
     }
 }
-
