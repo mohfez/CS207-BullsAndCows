@@ -9,7 +9,7 @@ class LettersCode extends SecretCode {
     public LettersCode() {
         rand = new Random();
         io = new IOManager();
-        this.setDecipheredCode(getRandomWord("words.txt"));
+        this.setDecipheredCode(getRandomWord("src/words.txt"));
     }
 
     // Method to load letters code from a file
