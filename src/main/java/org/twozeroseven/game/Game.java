@@ -6,8 +6,8 @@ import java.util.Scanner;
 import java.util.regex.Pattern;
 
 public class Game {
-    private final SecretCode codeWord;
     private final Player currentPlayer;
+    private final SecretCode codeWord;
     private final SecretCodeType codeType;
     private String prevGuess;
 
@@ -37,8 +37,7 @@ public class Game {
      * Starts an instance of a game.
      * @return Whether the player got the secret code correct or not.
      */
-    public boolean playGame()
-    {
+    public boolean playGame() {
         System.out.println("Starting game... To undo a guess, input /u, and to look at solution, /s");
 
         while (true) {
@@ -58,34 +57,8 @@ public class Game {
                     break;
             }
 
-            // guess must be 4 chars long
-            if (guess.length() != 4) {
-                System.out.println("invalid length. Guess must be length 4");
-                continue;
-            }
-
-            // invalid characters found in guess
-            switch (codeType)
-            {
-                case WORD:
-                    if (Pattern.compile("[^a-zA-Z]").matcher(guess).find()) {
-                        System.out.println("Invalid character detected. Only english letters are allowed (a-zA-Z)");
-                        continue;
-                    }
-                    break;
-                case NUMBER:
-                    if (Pattern.compile("\\D").matcher(guess).find()) {
-                        System.out.println("Invalid character detected. Only numerical digits are allowed (0-9)");
-                        continue;
-                    }
-                    break;
-            }
-
-            // no duplicate letters in guess
-            if (guess.chars().distinct().count() != guess.length()) {
-                System.out.println("Invalid guess provided. Cannot contain repeated characters");
-                continue;
-            }
+            // is guess valid?
+            if (!isGuessValid(guess)) continue;
 
             // got guess correct
             if (guess.equals(codeWord.getDecipheredCode())) {
@@ -100,10 +73,8 @@ public class Game {
             for (int i = 0; i < codeWord.getDecipheredCode().length(); i++) {
                 if (guess.charAt(i) == codeWord.getDecipheredCode().charAt(i)) {
                     bulls++;
-                    continue;
                 }
-
-                cowMap.put(codeWord.getDecipheredCode().charAt(i), cowMap.getOrDefault(codeWord.getDecipheredCode().charAt(i), 0) + 1);
+                else cowMap.put(codeWord.getDecipheredCode().charAt(i), cowMap.getOrDefault(codeWord.getDecipheredCode().charAt(i), 0) + 1);
             }
 
             for (char chr : guess.toCharArray()) {
@@ -123,11 +94,48 @@ public class Game {
     }
 
     /**
+     * Is the guess made by the user valid?
+     * @param guess The guess.
+     * @return Whether it's valid or not.
+     */
+    public boolean isGuessValid(String guess) {
+        // guess must be 4 chars long
+        if (guess.length() != 4) {
+            System.out.println("invalid length. Guess must be length 4");
+            return false;
+        }
+
+        // invalid characters found in guess
+        switch (codeType) {
+            case WORD:
+                if (Pattern.compile("[^a-zA-Z]").matcher(guess).find()) {
+                    System.out.println("Invalid character detected. Only english letters are allowed (a-zA-Z)");
+                    return false;
+                }
+                break;
+            case NUMBER:
+                if (Pattern.compile("\\D").matcher(guess).find()) {
+                    System.out.println("Invalid character detected. Only numerical digits are allowed (0-9)");
+                    return false;
+                }
+                break;
+        }
+
+        // no duplicate letters in guess
+        if (guess.chars().distinct().count() != guess.length()) {
+            System.out.println("Invalid guess provided. Cannot contain repeated characters");
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
      * Uses a scanner to read input from user.
      * @return The input from the user.
      */
     public String enterGuess() {
-        Scanner scanner = new Scanner(System.in); // TODO maybe cache this for performance?
+        Scanner scanner = new Scanner(System.in); // TODO maybe cache this for performance? or move input reading to iomanager
         System.out.println("Enter guess:");
 
         String input = scanner.nextLine();
