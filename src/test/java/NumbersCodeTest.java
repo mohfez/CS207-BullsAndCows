@@ -1,5 +1,5 @@
 import org.junit.jupiter.api.Test;
-import org.twozeroseven.NumbersCode;
+import org.twozeroseven.secret_codes.NumbersCode;
 
 import java.util.ArrayList;
 
@@ -11,7 +11,7 @@ public class NumbersCodeTest
     public void NumberTest()
     {
         ArrayList<Character> chars = new ArrayList<>();
-        String number = new NumbersCode(4).getDecipheredCode();
+        String number = new NumbersCode().getDecipheredCode();
 
         assert(number.length() == 4);
 

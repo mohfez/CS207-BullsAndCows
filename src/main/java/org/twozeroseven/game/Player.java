@@ -1,0 +1,84 @@
+package org.twozeroseven.game;
+
+public class Player
+{
+    private String username;
+    private int numberOfBulls;
+    private int numberOfCows;
+    private int codesAttempted;
+    private int codesDeciphered;
+
+    /**
+     * Prepare an instance of Player.
+     */
+    public Player(String username) {
+        this.username = username;
+        numberOfBulls = 0;
+        numberOfCows = 0;
+        codesAttempted = 0;
+        codesDeciphered = 0;
+    }
+
+    /**
+     * @return The player's username.
+     */
+    public String getUsername() {
+        return this.username;
+    }
+
+    /**
+     * Update the bulls count to a new value.
+     */
+    public void updateBulls(int num) {
+        numberOfBulls = num;
+    }
+
+    /**
+     * Update the bulls count to a new value.
+     */
+    public void updateCows(int num) {
+        numberOfCows = num;
+    }
+
+    /**
+     * Increment the codes attempted by 1.
+     */
+    public void incrementCodesAttempted() {
+        codesAttempted++;
+    }
+
+    /**
+     * Increment the codes deciphered by 1.
+     */
+    public void incrementCodesDeciphered() {
+        codesDeciphered++;
+    }
+
+    /**
+     * @return The player's bull count.
+     */
+    public int getBulls() {
+        return numberOfBulls;
+    }
+
+    /**
+     * @return The player's cow count.
+     */
+    public int getCows() {
+        return numberOfCows;
+    }
+
+    /**
+     * @return The player's amount of codes attempted.
+     */
+    public int getCodesAttempted() {
+        return codesAttempted;
+    }
+
+    /**
+     * @return The player's amount of codes deciphered.
+     */
+    public int getCodesDeciphered() {
+        return codesDeciphered;
+    }
+}

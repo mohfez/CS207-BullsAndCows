@@ -1,5 +1,5 @@
 import org.junit.jupiter.api.Test;
-import org.twozeroseven.IOManager;
+import org.twozeroseven.game.IOManager;
 
 import java.util.ArrayList;
 import java.util.regex.Pattern;

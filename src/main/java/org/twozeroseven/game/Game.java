@@ -1,0 +1,156 @@
+package org.twozeroseven.game;
+import org.twozeroseven.secret_codes.*;
+
+import java.util.HashMap;
+import java.util.Scanner;
+import java.util.regex.Pattern;
+
+public class Game {
+    private final SecretCode codeWord;
+    private final Player currentPlayer;
+    private final SecretCodeType codeType;
+    private String prevGuess;
+
+    /**
+     * Prepare an instance of a game.
+     * @param player The current player.
+     */
+    public Game(Player player, SecretCodeType codeType) {
+        this.currentPlayer = player;
+        this.codeType = codeType;
+        codeWord = requestCode();
+        prevGuess = "";
+    }
+
+    /**
+     * Request a new secret code for the game.
+     * @return The secret code.
+     */
+    public SecretCode requestCode() {
+        return switch (codeType) {
+            case WORD -> new LettersCode("src/words.txt");
+            case NUMBER -> new NumbersCode();
+        };
+    }
+
+    /**
+     * Starts an instance of a game.
+     * @return Whether the player got the secret code correct or not.
+     */
+    public boolean playGame()
+    {
+        System.out.println("Starting game... To undo a guess, input /u, and to look at solution, /s");
+
+        while (true) {
+            String guess = enterGuess().toLowerCase();
+
+            // command handler
+            switch (guess)
+            {
+                case "/s": // show solution
+                    showSolution();
+                    return false;
+                case "/u": // undo
+                    undoGuess();
+                    continue;
+                case "/lb": // leaderboard
+                    break;
+                case "/q": // quit game
+                    break;
+            }
+
+            // guess must be 4 chars long
+            if (guess.length() != 4) {
+                System.out.println("invalid length. Guess must be length 4");
+                continue;
+            }
+
+            // invalid characters found in guess
+            switch (codeType)
+            {
+                case WORD:
+                    if (Pattern.compile("[^a-zA-Z]").matcher(guess).find()) {
+                        System.out.println("Invalid character detected. Only english letters are allowed (a-zA-Z)");
+                        continue;
+                    }
+                    break;
+                case NUMBER:
+                    if (Pattern.compile("\\D").matcher(guess).find()) {
+                        System.out.println("Invalid character detected. Only numerical digits are allowed (0-9)");
+                        continue;
+                    }
+                    break;
+            }
+
+            // no duplicate letters in guess
+            if (guess.chars().distinct().count() != guess.length()) {
+                System.out.println("Invalid guess provided. Cannot contain repeated characters");
+                continue;
+            }
+
+            // got guess correct
+            if (guess.equals(codeWord.getDecipheredCode())) {
+                System.out.printf("Nice! you got the correct word: %s\n", guess);
+                return true;
+            }
+
+            // calculate bulls and cows
+            HashMap<Character, Integer> cowMap = new HashMap<>();
+            int bulls = 0, cows = 0;
+
+            for (int i = 0; i < codeWord.getDecipheredCode().length(); i++) {
+                if (guess.charAt(i) == codeWord.getDecipheredCode().charAt(i)) {
+                    bulls++;
+                    continue;
+                }
+
+                cowMap.put(codeWord.getDecipheredCode().charAt(i), cowMap.getOrDefault(codeWord.getDecipheredCode().charAt(i), 0) + 1);
+            }
+
+            for (char chr : guess.toCharArray()) {
+                if (cowMap.containsKey(chr) && cowMap.get(chr) > 0) {
+                    cowMap.put(chr, cowMap.get(chr) - 1);
+                    cows++;
+                }
+            }
+
+            // update bulls and cows
+            currentPlayer.updateBulls(bulls);
+            currentPlayer.updateCows(cows);
+
+            prevGuess = guess; // set previous guess
+            System.out.printf("%s bulls and %s cows\n", currentPlayer.getBulls(), currentPlayer.getCows()); // print bulls and cows
+        }
+    }
+
+    /**
+     * Uses a scanner to read input from user.
+     * @return The input from the user.
+     */
+    public String enterGuess() {
+        Scanner scanner = new Scanner(System.in); // TODO maybe cache this for performance?
+        System.out.println("Enter guess:");
+
+        String input = scanner.nextLine();
+        System.out.println("Inputted: " + input);
+        return input;
+    }
+
+    /**
+     * Undo a guess.
+     */
+    public void undoGuess() {
+        if (!prevGuess.isEmpty()) {
+            System.out.printf("your previous guess was: %s\n", prevGuess);
+        } else {
+            System.out.println("You have not entered a guess yet.");
+        }
+    }
+
+    /**
+     * Show solution.
+     */
+    public void showSolution() {
+        System.out.printf("The secret code word was: %s\n", codeWord.getDecipheredCode());
+    }
+}
