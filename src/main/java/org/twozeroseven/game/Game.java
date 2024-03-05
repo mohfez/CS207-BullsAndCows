@@ -45,8 +45,7 @@ public class Game {
             String guess = enterGuess().toLowerCase();
 
             // command handler
-            switch (guess)
-            {
+            switch (guess) {
                 case "/s": // show solution
                     showSolution();
                     return false;
