@@ -4,13 +4,9 @@ import org.twozeroseven.game.IOManager;
 import java.util.ArrayList;
 import java.util.regex.Pattern;
 
-import static org.junit.jupiter.api.Assertions.fail;
-
-public class IOTest
-{
+public class IOTest {
     @Test
-    public void GetUsernameInputTest()
-    {
+    public void getUsernameInputTest() {
         // test 1
         assert(Pattern.compile("^\\w+$").matcher("test123").find());
 
@@ -22,20 +18,11 @@ public class IOTest
     }
 
     @Test
-    public void GetFileLinesTest()
-    {
-        ArrayList<String> words = new IOManager().getFileLines("src/words.txt");
+    public void getFileLinesTest() {
+        ArrayList<String> words = new IOManager().getFileLines("src/file_test.txt");
 
-        for (String word : words)
-        {
-            assert(word.length() == 4);
-
-            ArrayList<Character> chars = new ArrayList<>();
-            for (int i = 0; i < word.length(); i++)
-            {
-                if (chars.contains(word.charAt(i))) fail("Word is not an isogram: " + word);
-                else chars.add(word.charAt(i));
-            }
-        }
+        assert(words.get(0).equals("test1"));
+        assert(words.get(1).equals("test2"));
+        assert(words.get(2).equals("test3"));
     }
 }
