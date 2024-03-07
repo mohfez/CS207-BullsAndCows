@@ -1,4 +1,5 @@
 # CS207 - Bulls And Cows
+207 project thing
 
 ## TODO List / Roles:
 
@@ -23,5 +24,5 @@
 8. [ ] As a player I want to load my details so I can track my game play statistics - **Nathan**
 9. [ ] Unit tests - **Lex** 
 
-## Sprint 3
+### Sprint 3
 Not available yet
