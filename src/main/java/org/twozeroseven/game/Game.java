@@ -28,7 +28,7 @@ public class Game {
      */
     public SecretCode requestCode() {
         return switch (codeType) {
-            case WORD -> new LettersCode("src/words.txt");
+            case WORD -> new LettersCode(Constants.WORDS_TXT_FILE);
             case NUMBER -> new NumbersCode();
         };
     }

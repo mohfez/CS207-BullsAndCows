@@ -1,4 +1,5 @@
 import org.junit.jupiter.api.Test;
+import org.twozeroseven.game.Constants;
 import org.twozeroseven.game.IOManager;
 import org.twozeroseven.secret_codes.LettersCode;
 
@@ -10,7 +11,7 @@ public class LettersCodeTest {
     @Test
     public void validWordTest() {
         ArrayList<Character> chars = new ArrayList<>();
-        String word = new LettersCode("src/words.txt").getDecipheredCode();
+        String word = new LettersCode(Constants.WORDS_TXT_FILE).getDecipheredCode();
 
         assert(word.length() == 4);
 
@@ -22,7 +23,7 @@ public class LettersCodeTest {
 
     @Test
     public void allValidWordsTest() {
-        ArrayList<String> words = new IOManager().getFileLines("src/words.txt");
+        ArrayList<String> words = new IOManager().getFileLines(Constants.WORDS_TXT_FILE);
 
         for (String word : words) {
             assert(word.length() == 4);
