@@ -25,7 +25,7 @@ public class GameTest{
 
     }
 
-    public Boolean requestCodeHelper(String curr, Boolean isNumber) { //for checking if the requested code is in the right format
+    public boolean requestCodeHelper(String curr, Boolean isNumber) { //for checking if the requested code is in the right format
         if(curr.length() != 4)
             return false;
 
