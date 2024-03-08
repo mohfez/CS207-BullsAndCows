@@ -1,13 +1,10 @@
 import org.junit.jupiter.api.Test;
 import org.twozeroseven.game.Game;
 import org.twozeroseven.game.GameStatus;
-import org.twozeroseven.game.IOManager;
 import org.twozeroseven.game.Player;
-import org.twozeroseven.secret_codes.LettersCode;
-import org.twozeroseven.secret_codes.SecretCode;
 import org.twozeroseven.secret_codes.SecretCodeType;
 
-import java.io.*;
+import java.io.IOException;
 
 public class GameTest{
 
@@ -16,39 +13,38 @@ public class GameTest{
         // check if requesting codeword works
         Game game = new Game(new Player("test"), SecretCodeType.WORD); //word test
 
-        for(int i = 0; i < 20; i++) {
-            assert (requestCodeHelper(game.requestCode(SecretCodeType.WORD).getDecipheredCode(), false)) : "didn't request code in proper format (word)";
+        for (int i = 0; i < 20; i++) {
+            assert(requestCodeHelper(game.requestCode(SecretCodeType.WORD).getDecipheredCode(), false)) : "didn't request code in proper format (word)";
         }
 
-        for(int i = 0; i < 20; i++) {
-            assert (requestCodeHelper(game.requestCode(SecretCodeType.NUMBER).getDecipheredCode(), true)) : "didn't request code in proper format (number)";
+        for (int i = 0; i < 20; i++) {
+            assert(requestCodeHelper(game.requestCode(SecretCodeType.NUMBER).getDecipheredCode(), true)) : "didn't request code in proper format (number)";
         }
-
     }
 
-    public boolean requestCodeHelper(String curr, Boolean isNumber) { //for checking if the requested code is in the right format
-        if(curr.length() != 4)
+    public boolean requestCodeHelper(String curr, boolean isNumber) { //for checking if the requested code is in the right format
+        if (curr.length() != 4)
             return false;
 
-        for(int i = 0; i < 4 && isNumber; i++) {
+        for (int i = 0; i < 4 && isNumber; i++) {
             int temp = curr.charAt(i) - '0';
-            if(temp < 0 || temp > 9) return false;
+            if (temp < 0 || temp > 9) return false;
         }
 
-        for(int i = 0; i < 4 && !isNumber; i++) {
+        for (int i = 0; i < 4 && !isNumber; i++) {
             int temp = curr.charAt(i) - 'a';
-            if(temp < 0 || temp > 26) return false;
+            if (temp < 0 || temp > 26) return false;
         }
 
         return true;
     }
 
     @Test
-    public void enterGuessTest() {
+    public void enterGuessTest() throws IOException {
         // check if entering guesses work
         Game game = new Game(new Player("test"), SecretCodeType.WORD); //word test
 
-        assert(game.enterGuess("ABCD").equals("ABCD")) : "didn't parse input correctly";
+        assert(game.enterGuess("ABCD").equals("abcd")) : "didn't parse input correctly";
         assert(game.enterGuess("aybg").equals("aybg")) : "didn't parse input correctly";
 
         game = new Game(new Player("test"), SecretCodeType.NUMBER); //number test
@@ -57,7 +53,7 @@ public class GameTest{
     }
 
     @Test
-    public void isGuessValidTest() {
+    public void isGuessValidTest() throws IOException {
         //Valid tests
         Game game = new Game(new Player("test"), SecretCodeType.NUMBER); //Numbers test
 

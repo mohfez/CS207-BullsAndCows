@@ -1,6 +1,7 @@
 import org.junit.jupiter.api.Test;
 import org.twozeroseven.game.IOManager;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.regex.Pattern;
 
@@ -18,7 +19,7 @@ public class IOTest {
     }
 
     @Test
-    public void getFileLinesTest() {
+    public void getFileLinesTest() throws IOException {
         ArrayList<String> words = new IOManager().getFileLines("src/file_test.txt");
 
         assert(words.get(0).equals("test1"));

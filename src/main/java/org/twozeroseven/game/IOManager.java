@@ -19,6 +19,17 @@ public class IOManager {
     }
 
     /**
+     * Get unrestricted/unvalidated input from the user.
+     * @param prompt The prompt to ask the user.
+     * @return The input from the user.
+     * @throws IOException An error occurred with the bufferedreader.
+     */
+    public String getInput(String prompt) throws IOException {
+        System.out.println(prompt);
+        return reader.readLine();
+    }
+
+    /**
      * Get input from user that match a regex pattern.
      * @param pattern The regex pattern.
      * @param prompt The prompt to ask the user.
@@ -28,8 +39,7 @@ public class IOManager {
      */
     public String getInput(Pattern pattern, String prompt, String error) throws IOException {
         while (true) {
-            System.out.println(prompt);
-            String read = reader.readLine();
+            String read = getInput(prompt);
             Matcher matcher = pattern.matcher(read);
 
             if (matcher.find()) return read;
@@ -60,21 +70,18 @@ public class IOManager {
     /**
      * Read all lines from a file.
      * @param file_location The file location.
-     * @return
+     * @return All the lines in the file.
      */
-    public ArrayList<String> getFileLines(String file_location) { // TODO do proper error handling later
+    public ArrayList<String> getFileLines(String file_location) throws IOException {
         ArrayList<String> res = new ArrayList<>();
-        try {
-            File file = new File(file_location);
-            Scanner Reader = new Scanner(file);
+        File file = new File(file_location);
+        Scanner reader = new Scanner(file);
 
-            while (Reader.hasNextLine()) {
-                res.add(Reader.nextLine());
-            }
-            Reader.close();
-        } catch (Exception e) {
-            System.out.println("Failed when working with file " + file_location + " with error message: " + e.getMessage());
+        while (reader.hasNextLine()) {
+            res.add(reader.nextLine());
         }
+
+        reader.close();
         return res;
     }
 }
