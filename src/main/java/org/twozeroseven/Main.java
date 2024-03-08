@@ -1,5 +1,6 @@
 package org.twozeroseven;
 import org.twozeroseven.game.Game;
+import org.twozeroseven.game.GameStatus;
 import org.twozeroseven.game.IOManager;
 import org.twozeroseven.game.Player;
 import org.twozeroseven.secret_codes.SecretCodeType;
@@ -17,20 +18,13 @@ public class Main {
             SecretCodeType type = SecretCodeType.valueOf(typeInput.toUpperCase());
 
             Game game = new Game(new Player(username), type);
-            System.out.println("Starting game... To undo a guess, input /u, and to look at solution, /s");
-            int status = 0;
+            System.out.println("Starting game... To undo a guess, input /u, to look at solution, input /s, to quit, /q");
 
-            /* status numbers and meanings:
-               0 = continuing game
-               1 = guessed code word
-               2 = show solution
-               3 = quit game
-             */ //TODO: make these Emums, preferably. I can't do this myself
-
-            while(status == 0) { // while game hasn't ended
+            GameStatus status = GameStatus.IN_GAME;
+            while(status == GameStatus.IN_GAME) { // while game hasn't ended
                 status = game.playGame();
             }
-            if(status == 3) break;
+            if(status == GameStatus.QUIT) break;
         }
     }
 }

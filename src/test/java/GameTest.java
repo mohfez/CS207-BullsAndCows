@@ -1,5 +1,6 @@
 import org.junit.jupiter.api.Test;
 import org.twozeroseven.game.Game;
+import org.twozeroseven.game.GameStatus;
 import org.twozeroseven.game.IOManager;
 import org.twozeroseven.game.Player;
 import org.twozeroseven.secret_codes.LettersCode;
@@ -85,7 +86,7 @@ public class GameTest{
 
 
         // check if it shows last inputted (valid) guess. Why valid? It's more consistent that way.
-        assert(game.playGame("/u") == 0) : "doesn't continue game after /u is inputted"; //ensures game continues (returns 0) if /u is inputted
+        assert(game.playGame("/u") == GameStatus.IN_GAME) : "doesn't continue game after /u is inputted"; //ensures game continues (returns IN_GAME) if /u is inputted
         assert(game.undoGuess().equals("")); //empty guess check
 
         game.playGame("1234"); //valid guess check
@@ -99,10 +100,10 @@ public class GameTest{
         assert(game.undoGuess().equals("5341")) : "displayed invalid guess";
 
         // check if it shows the solution when requested
-        assert(game.playGame("/s") == 2) : "didn't show solution"; //returns 2 if the solution was shown
+        assert(game.playGame("/s") == GameStatus.SHOW_SOLUTION) : "didn't show solution"; //returns SHOW_SOLUTION if the solution was shown
 
         // check if game exits as expected.
-        assert(game.playGame("/q") == 3) : "didn't quit game"; //returns 3 if the game exits
+        assert(game.playGame("/q") == GameStatus.QUIT) : "didn't quit game"; //returns QUIT if the game exits
     }
 }
 
