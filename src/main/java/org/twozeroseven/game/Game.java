@@ -1,6 +1,5 @@
 package org.twozeroseven.game;
 import org.twozeroseven.secret_codes.*;
-import org.twozeroseven.game.GameStatus;
 
 import java.util.HashMap;
 import java.util.Scanner;
@@ -39,35 +38,35 @@ public class Game {
      * Starts an instance of a game.
      * @return Whether the player got the secret code correct or not.
      */
-    public int playGame() { //acts as a default parameter to playGame. guess being passed is for testing purposes
+    public GameStatus playGame() { //acts as a default parameter to playGame. guess being passed is for testing purposes
         return playGame("");
     }
-    public int playGame(String testGuess) {
+    public GameStatus playGame(String testGuess) {
         String guess = testGuess.isEmpty() ? enterGuess().toLowerCase() : testGuess;
 
         // command handler
         switch (guess) {
             case "/s": // show solution
                 showSolution();
-                return 2;
+                return GameStatus.SHOW_SOLUTION;
             case "/u": // undo
                 undoGuess();
-                return 0;
+                return GameStatus.IN_GAME;
             case "/lb": // leaderboard
                 System.out.println("Not implemented yet.");
                 break;
             case "/q": // quit game
                 System.out.println("Quitting game...");
-                return 3;
+                return GameStatus.QUIT;
         }
 
         // is guess valid?
-        if (!isGuessValid(guess)) return 0;
+        if (!isGuessValid(guess)) return GameStatus.IN_GAME;
 
         // got guess correct
         if (guess.equals(codeWord.getDecipheredCode())) {
             System.out.printf("Nice! you got the correct word: %s\n", guess);
-            return 1;
+            return GameStatus.CORRECT_GUESS;
         }
 
         // calculate bulls and cows
@@ -94,7 +93,7 @@ public class Game {
 
         prevGuess = guess; // set previous guess
         System.out.printf("%s bulls and %s cows\n", currentPlayer.getBulls(), currentPlayer.getCows()); // print bulls and cows
-        return 0;
+        return GameStatus.IN_GAME;
     }
 
 
