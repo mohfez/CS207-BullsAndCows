@@ -1,9 +1,11 @@
 package org.twozeroseven.game;
 import org.twozeroseven.secret_codes.*;
+import org.twozeroseven.game.GameStatus;
 
 import java.util.HashMap;
 import java.util.Scanner;
 import java.util.regex.Pattern;
+
 
 public class Game {
     private final Player currentPlayer;
@@ -18,7 +20,7 @@ public class Game {
     public Game(Player player, SecretCodeType codeType) {
         this.currentPlayer = player;
         this.codeType = codeType;
-        codeWord = requestCode();
+        codeWord = requestCode(codeType);
         prevGuess = "";
     }
 
@@ -26,9 +28,9 @@ public class Game {
      * Request a new secret code for the game.
      * @return The secret code.
      */
-    public SecretCode requestCode() {
+    public SecretCode requestCode(SecretCodeType codeType) {
         return switch (codeType) {
-            case WORD -> new LettersCode(Constants.WORDS_TXT_FILE);
+            case WORD -> new LettersCode("src/words.txt");
             case NUMBER -> new NumbersCode();
         };
     }
@@ -37,61 +39,64 @@ public class Game {
      * Starts an instance of a game.
      * @return Whether the player got the secret code correct or not.
      */
-    public boolean playGame() {
-        System.out.println("Starting game... To undo a guess, input /u, and to look at solution, /s");
-
-        while (true) {
-            String guess = enterGuess().toLowerCase();
-
-            // command handler
-            switch (guess) {
-                case "/s": // show solution
-                    showSolution();
-                    return false;
-                case "/u": // undo
-                    undoGuess();
-                    continue;
-                case "/lb": // leaderboard
-                    break;
-                case "/q": // quit game
-                    break;
-            }
-
-            // is guess valid?
-            if (!isGuessValid(guess)) continue;
-
-            // got guess correct
-            if (guess.equals(codeWord.getDecipheredCode())) {
-                System.out.printf("Nice! you got the correct word: %s\n", guess);
-                return true;
-            }
-
-            // calculate bulls and cows
-            HashMap<Character, Integer> cowMap = new HashMap<>();
-            int bulls = 0, cows = 0;
-
-            for (int i = 0; i < codeWord.getDecipheredCode().length(); i++) {
-                if (guess.charAt(i) == codeWord.getDecipheredCode().charAt(i)) {
-                    bulls++;
-                }
-                else cowMap.put(codeWord.getDecipheredCode().charAt(i), cowMap.getOrDefault(codeWord.getDecipheredCode().charAt(i), 0) + 1);
-            }
-
-            for (char chr : guess.toCharArray()) {
-                if (cowMap.containsKey(chr) && cowMap.get(chr) > 0) {
-                    cowMap.put(chr, cowMap.get(chr) - 1);
-                    cows++;
-                }
-            }
-
-            // update bulls and cows
-            currentPlayer.updateBulls(bulls);
-            currentPlayer.updateCows(cows);
-
-            prevGuess = guess; // set previous guess
-            System.out.printf("%s bulls and %s cows\n", currentPlayer.getBulls(), currentPlayer.getCows()); // print bulls and cows
-        }
+    public int playGame() { //acts as a default parameter to playGame. guess being passed is for testing purposes
+        return playGame("");
     }
+    public int playGame(String testGuess) {
+        String guess = testGuess.isEmpty() ? enterGuess().toLowerCase() : testGuess;
+
+        // command handler
+        switch (guess) {
+            case "/s": // show solution
+                showSolution();
+                return 2;
+            case "/u": // undo
+                undoGuess();
+                return 0;
+            case "/lb": // leaderboard
+                System.out.println("Not implemented yet.");
+                break;
+            case "/q": // quit game
+                System.out.println("Quitting game...");
+                return 3;
+        }
+
+        // is guess valid?
+        if (!isGuessValid(guess)) return 0;
+
+        // got guess correct
+        if (guess.equals(codeWord.getDecipheredCode())) {
+            System.out.printf("Nice! you got the correct word: %s\n", guess);
+            return 1;
+        }
+
+        // calculate bulls and cows
+        HashMap<Character, Integer> cowMap = new HashMap<>();
+        int bulls = 0, cows = 0;
+
+        for (int i = 0; i < codeWord.getDecipheredCode().length(); i++) {
+            if (guess.charAt(i) == codeWord.getDecipheredCode().charAt(i)) {
+                bulls++;
+            }
+            else cowMap.put(codeWord.getDecipheredCode().charAt(i), cowMap.getOrDefault(codeWord.getDecipheredCode().charAt(i), 0) + 1);
+        }
+
+        for (char chr : guess.toCharArray()) {
+            if (cowMap.containsKey(chr) && cowMap.get(chr) > 0) {
+                cowMap.put(chr, cowMap.get(chr) - 1);
+                cows++;
+            }
+        }
+
+        // update bulls and cows
+        currentPlayer.updateBulls(bulls);
+        currentPlayer.updateCows(cows);
+
+        prevGuess = guess; // set previous guess
+        System.out.printf("%s bulls and %s cows\n", currentPlayer.getBulls(), currentPlayer.getCows()); // print bulls and cows
+        return 0;
+    }
+
 
     /**
      * Is the guess made by the user valid?
@@ -134,11 +139,14 @@ public class Game {
      * Uses a scanner to read input from user.
      * @return The input from the user.
      */
-    public String enterGuess() {
+    public String enterGuess() { //acts as a default parameter to enterGuess. parameter being passed is for testing purposes
+        return enterGuess("");
+    }
+    public String enterGuess(String testInput) {
         Scanner scanner = new Scanner(System.in); // TODO maybe cache this for performance? or move input reading to iomanager
         System.out.println("Enter guess:");
 
-        String input = scanner.nextLine();
+        String input = testInput.isEmpty() ? scanner.nextLine() : testInput;
         System.out.println("Inputted: " + input);
         return input;
     }
@@ -146,12 +154,13 @@ public class Game {
     /**
      * Undo a guess.
      */
-    public void undoGuess() {
+    public String undoGuess() {
         if (!prevGuess.isEmpty()) {
             System.out.printf("your previous guess was: %s\n", prevGuess);
         } else {
-            System.out.println("You have not entered a guess yet.");
+            System.out.println("You have not entered a valid guess yet.");
         }
+        return prevGuess; //for testing purposes. Checks what the previous guess was.
     }
 
     /**
