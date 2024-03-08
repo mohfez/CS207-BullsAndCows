@@ -19,6 +19,7 @@ public class Main {
 
             try {
                 Game game = new Game(new Player(username), type);
+                System.out.println("Starting game... To undo a guess, input /u, to look at solution, input /s, to quit, /q");
 
                 GameStatus status = GameStatus.IN_GAME;
                 while (status == GameStatus.IN_GAME) { // while game hasn't ended

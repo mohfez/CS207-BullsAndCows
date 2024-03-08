@@ -21,8 +21,6 @@ public class Game {
         this.codeType = codeType;
         codeWord = requestCode(codeType);
         prevGuess = "";
-
-        System.out.println("Starting game... To undo a guess, input /u, to look at solution, input /s, to quit, /q");
     }
 
     /**
