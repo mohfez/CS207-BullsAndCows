@@ -1,6 +1,5 @@
 package org.twozeroseven.game;
 import org.twozeroseven.secret_codes.*;
-import org.twozeroseven.game.GameStatus;
 
 import java.util.HashMap;
 import java.util.Scanner;
