@@ -11,7 +11,7 @@
 
 ### Sprint 1 - Revamp
 1. [x] Clean up code - **Mohamed**
-2. [ ] Unit tests - **Lex**
+2. [x] Unit tests - **Lex**
 
 ### Sprint 2
 1. [ ] As a player I want to be able to save a secret code so I can try to decipher it at another time - **Nathan**
