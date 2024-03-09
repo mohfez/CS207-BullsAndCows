@@ -1,28 +1,105 @@
 import org.junit.jupiter.api.Test;
+import org.twozeroseven.game.Game;
+import org.twozeroseven.game.GameStatus;
+import org.twozeroseven.game.Player;
+import org.twozeroseven.secret_codes.SecretCodeType;
 
-public class GameTest {
+import java.io.IOException;
+
+public class GameTest{
+
     @Test
-    public void requestCodeTest() {
-        // TODO
+    public void requestCodeTest() throws IOException {
+        // check if requesting codeword works
+        Game game = new Game(new Player("test"), SecretCodeType.WORD); //word test
+
+        for (int i = 0; i < 20; i++) {
+            assert(requestCodeHelper(game.requestCode(SecretCodeType.WORD).getDecipheredCode(), false)) : "didn't request code in proper format (word)";
+        }
+
+        for (int i = 0; i < 20; i++) {
+            assert(requestCodeHelper(game.requestCode(SecretCodeType.NUMBER).getDecipheredCode(), true)) : "didn't request code in proper format (number)";
+        }
+    }
+
+    public boolean requestCodeHelper(String curr, boolean isNumber) { //for checking if the requested code is in the right format
+        if (curr.length() != 4)
+            return false;
+
+        for (int i = 0; i < 4 && isNumber; i++) {
+            int temp = curr.charAt(i) - '0';
+            if (temp < 0 || temp > 9) return false;
+        }
+
+        for (int i = 0; i < 4 && !isNumber; i++) {
+            int temp = curr.charAt(i) - 'a';
+            if (temp < 0 || temp > 26) return false;
+        }
+
+        return true;
     }
 
     @Test
-    public void enterGuessTest() {
-        // TODO
+    public void enterGuessTest() throws IOException {
+        // check if entering guesses work
+        Game game = new Game(new Player("test"), SecretCodeType.WORD); //word test
+
+        assert(game.enterGuess("ABCD").equals("abcd")) : "didn't parse input correctly";
+        assert(game.enterGuess("aybg").equals("aybg")) : "didn't parse input correctly";
+
+        game = new Game(new Player("test"), SecretCodeType.NUMBER); //number test
+
+        assert(game.enterGuess("1234").equals("1234")) : "didn't parse input correctly";
     }
 
     @Test
-    public void isGuessValidTest() {
-        // TODO
+    public void isGuessValidTest() throws IOException {
+        //Valid tests
+        Game game = new Game(new Player("test"), SecretCodeType.NUMBER); //Numbers test
+
+        assert(game.isGuessValid("4123")) : "didn't accept valid input";
+        assert(game.isGuessValid("0189")) : "didn't accept valid input";
+
+        game = new Game(new Player("test"), SecretCodeType.WORD); //Words test
+
+        assert(game.isGuessValid("tyxw")) : "didn't accept valid input";
+        assert(game.isGuessValid("AGRQ")) : "uppercase should be accepted as well";
+
+        //Invalid tests
+        assert(!game.isGuessValid("srt")) : "accepted input that was too short"; //length test
+        assert(!game.isGuessValid("longer")) : "accepted input that was too long";
+        assert(!game.isGuessValid("")) : "accepted empty input";
+
+        assert(!game.isGuessValid("4123")) : "accepted wrong characters" ; //character(s) test
+        assert(!game.isGuessValid("b67a")) : "accepted wrong characters";
+        assert(!game.isGuessValid("c ol")) : "accepted invalid characters";
+        assert(!game.isGuessValid("cool")) : "accepted duplicate characters"; //duplicate characters count as invalid
     }
 
     @Test
-    public void undoGuessTest() {
-        // TODO
-    }
+    public void commandsTest() throws IOException { //Putting the command clauses together seems better.
+        Game game = new Game(new Player("test"), SecretCodeType.NUMBER); //Game type shouldn't matter here. Number is faster to initialise.
 
-    @Test
-    public void showSolutionTest() {
-        // TODO
+
+        // check if it shows last inputted (valid) guess. Why valid? It's more consistent that way.
+        assert(game.playGame("/u") == GameStatus.IN_GAME) : "doesn't continue game after /u is inputted"; //ensures game continues (returns IN_GAME) if /u is inputted
+        assert(game.undoGuess().equals("")); //empty guess check
+
+        game.playGame("1234"); //valid guess check
+        assert(game.undoGuess().equals("1234")) : "didn't show previous valid guess";
+        game.playGame("5341");
+        assert(game.undoGuess().equals("5341")) : "didn't show previous valid guess";
+
+        game.playGame("12"); //invalid guess check; ensure it shows the previous valid guess (in this case:5341)
+        assert(game.undoGuess().equals("5341")) : "displayed invalid guess";
+        game.playGame("abcd");
+        assert(game.undoGuess().equals("5341")) : "displayed invalid guess";
+
+        // check if it shows the solution when requested
+        assert(game.playGame("/s") == GameStatus.SHOW_SOLUTION) : "didn't show solution"; //returns SHOW_SOLUTION if the solution was shown
+
+        // check if game exits as expected.
+        assert(game.playGame("/q") == GameStatus.QUIT) : "didn't quit game"; //returns QUIT if the game exits
     }
 }
+
