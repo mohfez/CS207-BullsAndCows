@@ -1,8 +1,8 @@
 package org.twozeroseven.game;
 import org.twozeroseven.secret_codes.*;
 
+import java.io.IOException;
 import java.util.HashMap;
-import java.util.Scanner;
 import java.util.regex.Pattern;
 
 
@@ -16,7 +16,7 @@ public class Game {
      * Prepare an instance of a game.
      * @param player The current player.
      */
-    public Game(Player player, SecretCodeType codeType) {
+    public Game(Player player, SecretCodeType codeType) throws IOException {
         this.currentPlayer = player;
         this.codeType = codeType;
         codeWord = requestCode(codeType);
@@ -27,7 +27,7 @@ public class Game {
      * Request a new secret code for the game.
      * @return The secret code.
      */
-    public SecretCode requestCode(SecretCodeType codeType) {
+    public SecretCode requestCode(SecretCodeType codeType) throws IOException {
         return switch (codeType) {
             case WORD -> new LettersCode("src/words.txt");
             case NUMBER -> new NumbersCode();
@@ -38,11 +38,8 @@ public class Game {
      * Starts an instance of a game.
      * @return Whether the player got the secret code correct or not.
      */
-    public GameStatus playGame() { //acts as a default parameter to playGame. guess being passed is for testing purposes
-        return playGame("");
-    }
-    public GameStatus playGame(String testGuess) {
-        String guess = testGuess.isEmpty() ? enterGuess().toLowerCase() : testGuess;
+    public GameStatus playGame(String input) {
+        String guess = enterGuess(input);
 
         // command handler
         switch (guess) {
@@ -135,23 +132,19 @@ public class Game {
     }
 
     /**
-     * Uses a scanner to read input from user.
-     * @return The input from the user.
+     * Enter a guess from the user.
+     * @return The parsed guess from the user.
      */
-    public String enterGuess() { //acts as a default parameter to enterGuess. parameter being passed is for testing purposes
-        return enterGuess("");
-    }
-    public String enterGuess(String testInput) {
-        Scanner scanner = new Scanner(System.in); // TODO maybe cache this for performance? or move input reading to iomanager
-        System.out.println("Enter guess:");
-
-        String input = testInput.isEmpty() ? scanner.nextLine() : testInput;
+    public String enterGuess(String input) {
+        input = input.toLowerCase();
         System.out.println("Inputted: " + input);
+
         return input;
     }
 
     /**
      * Undo a guess.
+     * @return The previous guess.
      */
     public String undoGuess() {
         if (!prevGuess.isEmpty()) {
@@ -159,7 +152,8 @@ public class Game {
         } else {
             System.out.println("You have not entered a valid guess yet.");
         }
-        return prevGuess; //for testing purposes. Checks what the previous guess was.
+
+        return prevGuess;
     }
 
     /**
