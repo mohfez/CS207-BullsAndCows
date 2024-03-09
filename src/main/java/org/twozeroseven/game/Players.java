@@ -1,10 +1,10 @@
-package org.twozeroseven;
+package org.twozeroseven.game;
 
 import java.io.*;
 import java.util.ArrayList;
 import java.util.List;
 
-public class Players {
+public class Players { // TODO not finished, need to restart most of it
     private static List<Player> allPlayers = new ArrayList<>();
     private static final String playersFile = "players.txt";
 
