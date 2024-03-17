@@ -5,6 +5,7 @@ public class Player
     private String username;
     private int numberOfBulls;
     private int numberOfCows;
+    private int numberOfGuesses;
     private int codesAttempted;
     private int codesDeciphered;
 
@@ -15,6 +16,7 @@ public class Player
         this.username = username;
         numberOfBulls = 0;
         numberOfCows = 0;
+        numberOfGuesses = 0;
         codesAttempted = 0;
         codesDeciphered = 0;
     }
@@ -41,6 +43,27 @@ public class Player
     }
 
     /**
+     * Update the numberOfGuesses count to a new value.
+     */
+    public void updateGuesses(int num) {
+        numberOfGuesses = num;
+    }
+
+    /**
+     * Update the codes attempted count to a new value.
+     */
+    public void updateCodesAttempted(int num) {
+        codesAttempted = num;
+    }
+
+    /**
+     * Update the codes deciphered count to a new value
+     */
+    public void updateCodesDeciphered(int num) {
+        codesDeciphered = num;
+    }
+
+    /**
      * Increment the codes attempted by 1.
      */
     public void incrementCodesAttempted() {
@@ -52,6 +75,48 @@ public class Player
      */
     public void incrementCodesDeciphered() {
         codesDeciphered++;
+    }
+
+    /**
+     * Increment the number of bulls by 1.
+     */
+    public void incrementBulls() {
+        numberOfBulls++;
+    }
+
+    /**
+     * Increment the number of cows by 1.
+     */
+    public void incrementCows() {
+        numberOfCows++;
+    }
+
+    /**
+     * Increment number of guesses by 1.
+     */
+    public void incrementGuesses() {
+        numberOfGuesses++;
+    }
+
+    /**
+     * Decrement number of bulls by 1.
+     */
+    public void decrementBulls() {
+        numberOfBulls--;
+    }
+
+    /**
+     * Decrement number of cows by 1.
+     */
+    public void decrementCows() {
+        numberOfCows--;
+    }
+
+    /**
+     * Decrement number of guesses by 1.
+     */
+    public void decrementGuesses() {
+        numberOfGuesses--;
     }
 
     /**
@@ -80,5 +145,12 @@ public class Player
      */
     public int getCodesDeciphered() {
         return codesDeciphered;
+    }
+
+    /**
+     * @return The player's number of guesses made.
+     */
+    public int getGuesses() {
+        return numberOfGuesses;
     }
 }
