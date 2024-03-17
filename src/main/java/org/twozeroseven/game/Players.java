@@ -31,51 +31,77 @@ public class Players {
         Pattern pattern = Pattern.compile("^(\\w+)\\s+([+-]?\\d+)\\s+([+-]?\\d+)\\s+([+-]?\\d+)\\s+([+-]?\\d+)\\s+([+-]?\\d+)$");
         ArrayList<Player> players = new ArrayList<Player>();
         HashSet<String> usernames = new HashSet<String>();
+
         for (int i = 0; i < lines.size(); i++) {
             Matcher matcher = pattern.matcher(lines.get(i));
             if (!matcher.find()) throw new IOException("Failed to parse a line");
+
             if (usernames.contains(matcher.group(1))) throw new IOException("Repeated player");
             Player player = new Player(matcher.group(1));
+
             player.updateBulls(Integer.parseInt(matcher.group(2)));
             if (player.getBulls() < 0) throw new IOException("Bulls cannot be negative");
+
             player.updateCows(Integer.parseInt(matcher.group(3)));
             if (player.getCows() < 0) throw new IOException("Cows cannot be negative");
+
             player.updateGuesses(Integer.parseInt(matcher.group(4)));
             if (player.getGuesses() < 0) throw new IOException("Guesses cannot be negative");
+
             if (player.getGuesses() < player.getBulls() || player.getGuesses() < player.getCows()) throw new IOException("Guesses cannot be less than bulls or cows");
             player.updateCodesAttempted(Integer.parseInt(matcher.group(5)));
+
             if (player.getCodesAttempted() < 0) throw new IOException("Codes attempted cannot be negative");
             player.updateCodesDeciphered(Integer.parseInt(matcher.group(6)));
             if (player.getCodesDeciphered() < 0) throw new IOException("Codes deciphered cannot be negative");
             if (player.getCodesAttempted() < player.getCodesDeciphered()) throw new IOException("Cannot have less attempts than codes deciphered");
+
             usernames.add(player.getUsername());
             players.add(player);
         }
         return players;
     }
 
+    /**
+     * @return Get the list of players.
+     */
     public ArrayList<Player> getAllPlayers() {
         return allPlayers;
     }
 
+    /**
+     * Adds a player to the player list.
+     * @param player The player object.
+     */
     public void addPlayer(Player player) {
         allPlayers.add(player);
     }
 
+    /**
+     * Saves the player list to a file.
+     * @throws IOException Could not write to file.
+     */
     public void savePlayers() throws IOException {
         ArrayList<String> lines = new ArrayList<>();
         for (Player player : allPlayers) {
             lines.add(player.getUsername() + " " + player.getBulls() + " " + player.getCows() + " " + player.getGuesses() + " " + player.getCodesAttempted() + " " + player.getCodesDeciphered());
         }
+
         io.setFileLines(Constants.PLAYERS_TXT_FILE, lines);
     }
 
+    /**
+     * Find a player using their username.
+     * @param username The target username
+     * @return The target player, could be null if it does not exist.
+     */
     public Player findPlayer(String username) {
         for (Player player : allPlayers) {
             if (player.getUsername().equals(username)) {
                 return player;
             }
         }
+
         return null;
     }
 }

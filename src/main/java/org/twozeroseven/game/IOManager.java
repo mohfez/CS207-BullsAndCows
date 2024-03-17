@@ -60,6 +60,7 @@ public class IOManager {
             for (String option : options) {
                 if (read.equals(option.toLowerCase())) return read;
             }
+
             System.out.println(error);
         }
     }
@@ -74,6 +75,7 @@ public class IOManager {
         for (int i = 0; i < lines.size(); i++) {
             writer.write(lines.get(i) + "\n");
         }
+
         writer.close();
     }
 
@@ -104,11 +106,13 @@ public class IOManager {
             System.out.println("Could not display statistics for player " + player.getUsername() + " as they have played no games.");
         } else {
             System.out.println("Player " + player.getUsername() + " has guessed " + player.getBulls() + " bulls and " + player.getCows() + " cows. They have made a total of " + player.getGuesses() + " guesses.");
+
             if (player.getGuesses() != 0) {
                 System.out.println("This gives them a bulls accuracy of " + (player.getBulls() * 100 / player.getGuesses()) + "% and a cows accuracy of " + (player.getCows() * 100 / player.getGuesses()) + "%.");
             } else {
                 System.out.println("As no guesses have been made, the bulls accuracy and cows accuracy cannot be calculated.");
             }
+
             System.out.println("They have attempted to solve " + player.getCodesAttempted() + " secret codes, and successfully solved " + player.getCodesDeciphered() + " secret codes.");
             System.out.println("This gives them an accuracy of " + (player.getCodesDeciphered() * 100 / player.getCodesAttempted()) + "%.");
         }
