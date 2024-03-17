@@ -7,7 +7,6 @@ import org.twozeroseven.secret_codes.SecretCodeType;
 import java.io.IOException;
 
 public class GameTest {
-
     @Test
     public void requestCodeTest() throws IOException {
         // check if requesting codeword works
