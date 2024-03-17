@@ -1,2 +1,0 @@
-username band WORD
-playerfard ping WORD

@@ -55,3 +55,4 @@ atlassian-ide-plugin.xml
 # Bulls and Cows
 ./src/game_data.txt
 ./src/players.txt
+*.log
