@@ -7,9 +7,3 @@ ping
 neat
 name
 same
-game
-lame
-pain
-stop
-laps
-band
