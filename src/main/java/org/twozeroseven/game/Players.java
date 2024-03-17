@@ -2,67 +2,107 @@ package org.twozeroseven.game;
 
 import java.io.*;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
-public class Players { // TODO not finished, need to restart most of it
-    private static List<Player> allPlayers = new ArrayList<>();
-    private static final String playersFile = "players.txt";
+public class Players {
+    private ArrayList<Player> allPlayers;
 
-    public static List<Player> getAllPlayers() {
+    private IOManager io;
+
+    /**
+     * Prepare an instance of Players
+     */
+    public Players() throws IOException {
+        io = new IOManager(); // cached for efficiency reasons
+        allPlayers = getPlayersFromFile(Constants.PLAYERS_TXT_FILE);
+    }
+
+    /**
+     * Retrieves players from a file
+     * @param file The file location.
+     * @return The players found in the file
+     */
+    private ArrayList<Player> getPlayersFromFile(String file) throws IOException {
+        ArrayList<String> lines = io.getFileLines(file);
+        // simple regex to validate that the strings end in 5 whole numbers, and takes any continuous word character at the start as the username
+        Pattern pattern = Pattern.compile("^(\\w+)\\s+([+-]?\\d+)\\s+([+-]?\\d+)\\s+([+-]?\\d+)\\s+([+-]?\\d+)\\s+([+-]?\\d+)$");
+        ArrayList<Player> players = new ArrayList<Player>();
+        HashSet<String> usernames = new HashSet<String>();
+
+        for (int i = 0; i < lines.size(); i++) {
+            Matcher matcher = pattern.matcher(lines.get(i));
+            if (!matcher.find()) throw new IOException("Failed to parse a line");
+
+            if (usernames.contains(matcher.group(1))) throw new IOException("Repeated player");
+            Player player = new Player(matcher.group(1));
+
+            player.updateBulls(Integer.parseInt(matcher.group(2)));
+            if (player.getBulls() < 0) throw new IOException("Bulls cannot be negative");
+
+            player.updateCows(Integer.parseInt(matcher.group(3)));
+            if (player.getCows() < 0) throw new IOException("Cows cannot be negative");
+
+            player.updateGuesses(Integer.parseInt(matcher.group(4)));
+            if (player.getGuesses() < 0) throw new IOException("Guesses cannot be negative");
+
+            if (player.getGuesses() < player.getBulls() || player.getGuesses() < player.getCows()) throw new IOException("Guesses cannot be less than bulls or cows");
+            player.updateCodesAttempted(Integer.parseInt(matcher.group(5)));
+
+            if (player.getCodesAttempted() < 0) throw new IOException("Codes attempted cannot be negative");
+            player.updateCodesDeciphered(Integer.parseInt(matcher.group(6)));
+
+            if (player.getCodesDeciphered() < 0) throw new IOException("Codes deciphered cannot be negative");
+            if (player.getCodesAttempted() < player.getCodesDeciphered()) throw new IOException("Cannot have less attempts than codes deciphered");
+
+            usernames.add(player.getUsername());
+            players.add(player);
+        }
+        return players;
+    }
+
+    /**
+     * @return Get the list of players.
+     */
+    public ArrayList<Player> getAllPlayers() {
         return allPlayers;
     }
 
-    public static void addPlayer(Player player) {
+    /**
+     * Adds a player to the player list.
+     * @param player The player object.
+     */
+    public void addPlayer(Player player) {
         allPlayers.add(player);
     }
 
-    public static void savePlayers() { // replace with IOManager file handling later
-        try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(playersFile))) {
-            oos.writeObject(allPlayers);
-            System.out.println("Players saved successfully.");
-        } catch (IOException e) {
-            System.err.println("Error saving players: " + e.getMessage());
+    /**
+     * Saves the player list to a file.
+     * @throws IOException Could not write to file.
+     */
+    public void savePlayers() throws IOException {
+        ArrayList<String> lines = new ArrayList<>();
+        for (Player player : allPlayers) {
+            lines.add(player.getUsername() + " " + player.getBulls() + " " + player.getCows() + " " + player.getGuesses() + " " + player.getCodesAttempted() + " " + player.getCodesDeciphered());
         }
+
+        io.setFileLines(Constants.PLAYERS_TXT_FILE, lines);
     }
 
-    public static Player findPlayer(Player player) { // low priority, support .equals in Player later
-        for (Player p : allPlayers) {
-            if (p.equals(player)) {
-                return p;
+    /**
+     * Find a player using their username.
+     * @param username The target username
+     * @return The target player, could be null if it does not exist.
+     */
+    public Player findPlayer(String username) {
+        for (Player player : allPlayers) {
+            if (player.getUsername().equals(username)) {
+                return player;
             }
         }
+
         return null;
-    }
-
-    public static int getAllPlayersBulls() { // fixing later
-        int totalBulls = 0;
-        for (Player player : allPlayers) {
-            totalBulls += player.getBulls();
-        }
-        return totalBulls;
-    }
-
-    public static int getAllPlayersCows() { // fixing later
-        int totalCows = 0;
-        for (Player player : allPlayers) {
-            totalCows += player.getCows();
-        }
-        return totalCows;
-    }
-
-    public static List<String> getAllPlayersSecretCodesAttempted() { // fixing later
-        List<String> secretCodesAttempted = new ArrayList<>();
-        /*for (Player player : allPlayers) {
-            secretCodesAttempted.addAll(player.getSecretCodesAttempted());
-        }*/
-        return secretCodesAttempted;
-    }
-
-    public static List<String> getAllPlayersSecretCodesDeciphered() { // fixing later
-        List<String> secretCodesDeciphered = new ArrayList<>();
-        /* for (Player player : allPlayers) {
-            secretCodesDeciphered.addAll(player.getSecretCodesDeciphered());
-        }*/
-        return secretCodesDeciphered;
     }
 }
