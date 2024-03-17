@@ -291,4 +291,12 @@ public class Game {
 
         return new BullsAndCowsTuple(bulls, cows);
     }
+
+    /**
+     * Allows for custom codewords to be passed. Used for testing
+     */
+
+    public void customGame(SecretCode code) {
+        codeWord = code;
+    }
 }
