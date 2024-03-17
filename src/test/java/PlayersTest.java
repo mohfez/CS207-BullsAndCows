@@ -1,121 +1,96 @@
 import org.junit.jupiter.api.Test;
-import org.twozeroseven.game.Game;
-import org.twozeroseven.game.GameStatus;
-import org.twozeroseven.game.Player;
+import org.twozeroseven.game.*;
+import org.twozeroseven.secret_codes.SecretCode;
 import org.twozeroseven.secret_codes.SecretCodeType;
 
 import java.io.IOException;
+import java.util.ArrayList;
 
-public class GameTest{
+public class PlayersTest {
 
     @Test
-    public void requestCodeTest() throws IOException {
-        // check if requesting codeword works
-        Game game = new Game(new Player("test"), SecretCodeType.WORD); //word test
+    public void fileHandlingPlayerTest() throws IOException { //testing if saving and loading players work correctly
+        initialiseTesting();
+        Players players = new Players();
+        Player player = new Player("test");  //initialising test player#
+        removeTestPlayer(player); //removing any 'test' player (if they exist)
 
-        for (int i = 0; i < 20; i++) {
-            assert(requestCodeHelper(game.requestCode(SecretCodeType.WORD).getDecipheredCode(), false)) : "didn't request code in proper format (word)";
+        assert (players.findPlayer("test") == null) : "test player exists in file when they shouldn't";
+        players.addPlayer(player);
+        assert (players.findPlayer("test") != null) : "test player doesn't exists in file";
+        removeTestPlayer(player); //removing any 'test' player (if they exist)
+    }
+    public void initialiseTesting() throws IOException {
+        Players players = new Players();
+        Player player = new Player("test");  //initialising test player#
+        removeTestPlayer(player); //removing any 'test' player (if they exist)
+    }
+
+    public void removeTestPlayer(Player player) throws IOException { //helper to remove the test player from file
+        IOManager io = new IOManager();
+        String removeItem = player.getUsername();
+        ArrayList<String> lines = io.getFileLines(Constants.PLAYERS_TXT_FILE);
+        for (int i = 0; i < lines.size(); i++) {
+            if ("test".equals(lines.get(i).substring(0, 4))) {
+                lines.remove(i);
+            }
         }
+        io.setFileLines(Constants.PLAYERS_TXT_FILE, lines);
+    }
 
-        for (int i = 0; i < 20; i++) {
-            assert(requestCodeHelper(game.requestCode(SecretCodeType.NUMBER).getDecipheredCode(), true)) : "didn't request code in proper format (number)";
+    @Test
+    public void statsTest() throws IOException {
+        initialiseTesting();
+        Players players = new Players();
+        Player player = new Player("test");//initialising test player
+        players.addPlayer(player);
+        players.savePlayers();
+
+        Game game = new Game(player, SecretCodeType.NUMBER); //setting a custom code
+        SecretCode sc = new SecretCode();
+        sc.setDecipheredCode("1234");
+        game.customGame(sc);
+
+        //format is saved as this: username, bulls, cows, guesses, codesAttempted, codesDeciphered;
+        assert(lineFinder(player).equals("test 0 0 0 0 0")) : "player has statistics even though they haven't played a single game";
+        //testing how it treats average game play
+        game.playGame("4321"); //increment cows
+        game.playGame("0234"); //increment bulls
+        game.playGame("1243"); //increment cows and bulls
+        game.playGame("1234"); //increment bulls (and solved game)
+        players.savePlayers();
+        assert(lineFinder(player).equals("test 3 2 4 1 1")) : "1. invalid statistics";
+
+        //testing how it treats a game that wasn't finished
+        //new game for the 'codesAttempted' counter
+        game = new Game(player, SecretCodeType.NUMBER);
+        sc.setDecipheredCode("1234");
+        game.customGame(sc);
+        game.playGame("4389");
+        game.playGame("/solution");
+        players.savePlayers();
+        assert(lineFinder(player).equals("test 3 3 5 2 1")) : "2. invalid statistics";
+
+        //testing how undos are treated
+        game = new Game(player, SecretCodeType.NUMBER);
+        sc.setDecipheredCode("1234");
+        game.customGame(sc);
+        game.playGame("1254");
+        game.playGame("/undo");
+        game.playGame("/solution");
+        players.savePlayers();
+        assert(lineFinder(player).equals("test 3 3 5 3 1")) : "2. invalid statistics";
+    }
+
+    public String lineFinder(Player player) throws IOException { //helper to remove the test player from file
+        IOManager io = new IOManager();
+        String removeItem = player.getUsername();
+        ArrayList<String> lines = io.getFileLines(Constants.PLAYERS_TXT_FILE);
+        for (int i = 0; i < lines.size(); i++) {
+            if ("test".equals(lines.get(i).substring(0, 4))) {
+                return lines.get(i);
+            }
         }
-    }
-
-    public boolean requestCodeHelper(String curr, boolean isNumber) { //for checking if the requested code is in the right format
-        if (curr.length() != 4)
-            return false;
-
-        for (int i = 0; i < 4 && isNumber; i++) {
-            int temp = curr.charAt(i) - '0';
-            if (temp < 0 || temp > 9) return false;
-        }
-
-        for (int i = 0; i < 4 && !isNumber; i++) {
-            int temp = curr.charAt(i) - 'a';
-            if (temp < 0 || temp > 26) return false;
-        }
-
-        return true;
-    }
-
-    @Test
-    public void enterGuessTest() throws IOException {
-        // check if entering guesses work
-        Game game = new Game(new Player("test"), SecretCodeType.WORD); //word test
-
-        assert(game.enterGuess("ABCD").equals("abcd")) : "didn't parse input correctly";
-        assert(game.enterGuess("aybg").equals("aybg")) : "didn't parse input correctly";
-
-        game = new Game(new Player("test"), SecretCodeType.NUMBER); //number test
-
-        assert(game.enterGuess("1234").equals("1234")) : "didn't parse input correctly";
-    }
-
-    @Test
-    public void isGuessValidTest() throws IOException {
-        //Valid tests
-        Game game = new Game(new Player("test"), SecretCodeType.NUMBER); //Numbers test
-
-        assert(game.isGuessValid("4123")) : "didn't accept valid input";
-        assert(game.isGuessValid("0189")) : "didn't accept valid input";
-
-        game = new Game(new Player("test"), SecretCodeType.WORD); //Words test
-
-        assert(game.isGuessValid("tyxw")) : "didn't accept valid input";
-        assert(game.isGuessValid("AGRQ")) : "uppercase should be accepted as well";
-
-        //Invalid tests
-        assert(!game.isGuessValid("srt")) : "accepted input that was too short"; //length test
-        assert(!game.isGuessValid("longer")) : "accepted input that was too long";
-        assert(!game.isGuessValid("")) : "accepted empty input";
-
-        assert(!game.isGuessValid("4123")) : "accepted wrong characters" ; //character(s) test
-        assert(!game.isGuessValid("b67a")) : "accepted wrong characters";
-        assert(!game.isGuessValid("c ol")) : "accepted invalid characters";
-        assert(!game.isGuessValid("cool")) : "accepted duplicate characters"; //duplicate characters count as invalid
-    }
-
-    @Test
-    public void commandsTest() throws IOException { //Putting the command clauses together seems better.
-        Game game = new Game(new Player("test"), SecretCodeType.NUMBER); //Game type shouldn't matter here. Number is faster to initialise.
-
-
-        // check if it shows last inputted (valid) guess. Why valid? It's more consistent that way.
-        assert(game.playGame("/undo") == GameStatus.IN_GAME) : "doesn't continue game after /u is inputted"; //ensures game continues (returns IN_GAME) if /u is inputted
-        assert(game.undoGuess().equals("")); //empty guess check
-
-        game.playGame("1234"); //valid guess check
-        assert(game.undoGuess().equals("1234")) : "didn't show previous valid guess";
-        game.playGame("5341");
-        assert(game.undoGuess().equals("5341")) : "didn't show previous valid guess";
-
-        game.playGame("12"); //invalid guess check; ensure it shows the previous valid guess (in this case:5341)
-        assert(game.undoGuess().equals("5341")) : "displayed invalid guess";
-        game.playGame("abcd");
-        assert(game.undoGuess().equals("5341")) : "displayed invalid guess";
-
-        // check if it shows the solution when requested
-        assert(game.playGame("/solution") == GameStatus.SHOW_SOLUTION) : "didn't show solution"; //returns SHOW_SOLUTION if the solution was shown
-
-        // check if game exits as expected.
-        assert(game.playGame("/quit") == GameStatus.QUIT) : "didn't quit game"; //returns QUIT if the game exits
-        assert(game.playGame("/save") == GameStatus.QUIT) : "didn't quit game after saving"; //returns QUIT if the game exits
-    }
-
-    @Test
-    public void fileHandlingGameTest() throws IOException { // testing if fileHandling works exactly as expected
-        Game game = new Game(new Player("test"), SecretCodeType.NUMBER); //Game type shouldn't matter here. Number is faster to initialise.
-
-        game.clearSavedGame(); //just so that if 'test' player has a saved game already, it clears it.
-
-        assert(!game.loadGame()) : "loaded a codeword that shouldn't exist"; //load test
-
-        game.playGame("/save"); //testing save function
-        assert(game.loadGame()) : "codeword didn't load";
-
-        game.playGame("/solution"); //should clear the code from save
-        assert(!game.loadGame()) : "loaded a codeword that shouldn't exist";
+        return "";
     }
 }
-
