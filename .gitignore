@@ -51,8 +51,3 @@ atlassian-ide-plugin.xml
 # --------
 .nb-gradle
 .nb-gradle-properties
-
-# Bulls and Cows
-./src/game_data.txt
-./src/players.txt
-*.log
