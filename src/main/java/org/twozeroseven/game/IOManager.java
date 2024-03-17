@@ -72,7 +72,7 @@ public class IOManager {
     public void setFileLines(String file_location, ArrayList<String> lines) throws IOException {
         FileWriter writer = new FileWriter(file_location);
         for (int i = 0; i < lines.size(); i++) {
-            writer.write(lines.get(i));
+            writer.write(lines.get(i) + "\n");
         }
         writer.close();
     }
