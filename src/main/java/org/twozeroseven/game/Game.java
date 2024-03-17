@@ -81,7 +81,7 @@ public class Game {
      * Starts an instance of a game.
      * @return Whether the player got the secret code correct or not.
      */
-    public GameStatus playGame(String input) {
+    public GameStatus playGame(String input) throws IOException {
         String guess = enterGuess(input);
 
         // command handler
@@ -96,6 +96,7 @@ public class Game {
                 }
             case "/solution": // show solution
                 showSolution();
+                clearSavedGame();
                 return GameStatus.SHOW_SOLUTION;
             case "/undo": // undo
                 undoGuess();
@@ -123,6 +124,7 @@ public class Game {
         if (guess.equals(codeWord.getDecipheredCode())) {
             System.out.printf("Nice! you got the correct word: %s\n", guess);
             currentPlayer.incrementCodesDeciphered();
+            clearSavedGame();
             return GameStatus.CORRECT_GUESS;
         }
 
@@ -237,10 +239,31 @@ public class Game {
     }
 
     /**
+     * Once solution is revealed/found, clear the saved game from file
+     */
+
+    public void clearSavedGame() throws IOException {
+        IOManager io = new IOManager();
+        ArrayList<String> lines = io.getFileLines(Constants.GAME_DATA_TXT_FILE);
+        for (int i = 0; i < lines.size(); i++) {
+            Matcher matcher = pattern.matcher(lines.get(i));
+            if (!matcher.find()) throw new IOException("Invalid line format provided in GAME_DATA file");
+            if (matcher.group(1).equals(currentPlayer.getUsername())) {
+                lines.remove(i);
+                System.out.println("successful");
+                io.setFileLines(Constants.GAME_DATA_TXT_FILE, lines);
+                return;
+            }
+        }
+        System.out.println("nothing to remove from load");
+    }
+
+    /**
      * Calculate bulls and cows
      * @param code The code to calculate bulls and cows for
      * @return The bulls and cows calculated
      */
+
     public BullsAndCows calculateBullsAndCows(String guess, String code) {
         HashMap<Character, Integer> cowMap = new HashMap<>();
         int bulls = 0, cows = 0;
