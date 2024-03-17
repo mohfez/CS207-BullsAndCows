@@ -295,7 +295,6 @@ public class Game {
     /**
      * Allows for custom codewords to be passed. Used for testing
      */
-
     public void customGame(SecretCode code) {
         codeWord = code;
     }
