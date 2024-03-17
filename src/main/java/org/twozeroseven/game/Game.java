@@ -2,25 +2,71 @@ package org.twozeroseven.game;
 import org.twozeroseven.secret_codes.*;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 
 public class Game {
     private final Player currentPlayer;
-    private final SecretCode codeWord;
-    private final SecretCodeType codeType;
+    private SecretCode codeWord;
+    private SecretCodeType codeType;
     private String prevGuess;
+    private boolean undoUsed;
+    private final Pattern pattern;
+    private final IOManager io;
 
     /**
      * Prepare an instance of a game.
      * @param player The current player.
      */
     public Game(Player player, SecretCodeType codeType) throws IOException {
-        this.currentPlayer = player;
+        currentPlayer = player;
+        currentPlayer.incrementCodesAttempted();
         this.codeType = codeType;
         codeWord = requestCode(codeType);
         prevGuess = "";
+        undoUsed = false;
+        pattern = Pattern.compile("^(\\w+)\\s+([a-zA-Z\\d]{4})\\s+(WORD|NUMBER)$"); // for caching
+        io = new IOManager();
+    }
+
+    /**
+     * Prepare an instance of a game.
+     * @param player
+     * @throws IOException
+     */
+    public Game(Player player) throws IOException {
+        currentPlayer = player;
+        this.codeType = SecretCodeType.WORD;
+        codeWord = requestCode(this.codeType);
+        prevGuess = "";
+        undoUsed = false;
+        pattern = Pattern.compile("^(\\w+)\\s+([a-zA-Z\\d]{4})\\s+(WORD|NUMBER)$"); // for caching
+        io = new IOManager();
+    }
+
+    /**
+     * load game data from file
+     * @return boolean indicating if there was a matching user found
+     */
+    public boolean loadGame() throws IOException {
+        ArrayList<String> lines = io.getFileLines(Constants.GAME_DATA_TXT_FILE);
+        for (int i = 0; i < lines.size(); i++) {
+            Matcher matcher = pattern.matcher(lines.get(i));
+            if (!matcher.find()) throw new IOException("Line in file game_data did not match expected format");
+
+            if (!matcher.group(1).equals(currentPlayer.getUsername())) continue;
+            codeType = SecretCodeType.valueOf(matcher.group(3));
+            codeWord = new SecretCode();
+
+            if (!isGuessValid(matcher.group(2))) throw new IOException("Invalid code provided");
+            codeWord.setDecipheredCode(matcher.group(2));
+
+            return true;
+        }
+        return false;
     }
 
     /**
@@ -38,21 +84,30 @@ public class Game {
      * Starts an instance of a game.
      * @return Whether the player got the secret code correct or not.
      */
-    public GameStatus playGame(String input) {
+    public GameStatus playGame(String input) throws IOException {
         String guess = enterGuess(input);
 
         // command handler
         switch (guess) {
-            case "/s": // show solution
+            case "/save": // save secret code and end game
+                try {
+                    saveGame();
+                    System.out.println("Quitting game...");
+                    return GameStatus.QUIT;
+                } catch (IOException err) {
+                    return GameStatus.GAME_DATA_FILE_INVALID;
+                }
+            case "/solution": // show solution
                 showSolution();
+                clearSavedGame();
                 return GameStatus.SHOW_SOLUTION;
-            case "/u": // undo
+            case "/undo": // undo
                 undoGuess();
                 return GameStatus.IN_GAME;
             case "/lb": // leaderboard
                 System.out.println("Not implemented yet.");
                 break;
-            case "/q": // quit game
+            case "/quit": // quit game
                 System.out.println("Quitting game...");
                 return GameStatus.QUIT;
         }
@@ -60,37 +115,54 @@ public class Game {
         // is guess valid?
         if (!isGuessValid(guess)) return GameStatus.IN_GAME;
 
+        // calculate bulls and cows
+        BullsAndCowsTuple bullsAndCowsTuple = calculateBullsAndCows(guess, codeWord.getDecipheredCode());
+
+        // update bulls, cows, and guesses
+        if (bullsAndCowsTuple.bulls() > 0) currentPlayer.incrementBulls();
+        if (bullsAndCowsTuple.cows() > 0) currentPlayer.incrementCows();
+        currentPlayer.incrementGuesses();
+
         // got guess correct
         if (guess.equals(codeWord.getDecipheredCode())) {
             System.out.printf("Nice! you got the correct word: %s\n", guess);
+            currentPlayer.incrementCodesDeciphered();
+            clearSavedGame();
             return GameStatus.CORRECT_GUESS;
         }
 
-        // calculate bulls and cows
-        HashMap<Character, Integer> cowMap = new HashMap<>();
-        int bulls = 0, cows = 0;
-
-        for (int i = 0; i < codeWord.getDecipheredCode().length(); i++) {
-            if (guess.charAt(i) == codeWord.getDecipheredCode().charAt(i)) {
-                bulls++;
-            }
-            else cowMap.put(codeWord.getDecipheredCode().charAt(i), cowMap.getOrDefault(codeWord.getDecipheredCode().charAt(i), 0) + 1);
-        }
-
-        for (char chr : guess.toCharArray()) {
-            if (cowMap.containsKey(chr) && cowMap.get(chr) > 0) {
-                cowMap.put(chr, cowMap.get(chr) - 1);
-                cows++;
-            }
-        }
-
-        // update bulls and cows
-        currentPlayer.updateBulls(bulls);
-        currentPlayer.updateCows(cows);
-
         prevGuess = guess; // set previous guess
-        System.out.printf("%s bulls and %s cows\n", currentPlayer.getBulls(), currentPlayer.getCows()); // print bulls and cows
+        undoUsed = false; // allows calculation to be reversed later if needed
+        System.out.printf("%s bulls and %s cows\n", bullsAndCowsTuple.bulls(), bullsAndCowsTuple.cows()); // print bulls and cows
         return GameStatus.IN_GAME;
+    }
+
+    /**
+     * Saves the user's secret code to a file
+     */
+    public void saveGame() throws IOException {
+        IOManager io = new IOManager();
+        ArrayList<String> lines = io.getFileLines(Constants.GAME_DATA_TXT_FILE);
+        boolean assigned = false;
+        for (int i = 0; i < lines.size() && !assigned; i++) {
+            Matcher matcher = pattern.matcher(lines.get(i));
+            if (!matcher.find()) throw new IOException("Invalid line format provided in GAME_DATA file");
+
+            if (matcher.group(1).equals(currentPlayer.getUsername())) {
+                String chooseContinue = io.getInputFromOptions("You currently have a game saved. Would you like to overwrite this? (yes or no)", "Invalid option provided. Please enter yes or no. E.g. 'yes' (without the quotation marks)", new String[]{"yes", "no"});
+                if (chooseContinue.equals("no")) {
+                    System.out.println("The player's stored secret code was not overwritten");
+                    return;
+                }
+
+                lines.set(i, currentPlayer.getUsername() + " " + codeWord.getDecipheredCode() + " " + codeType.name());
+                assigned = true;
+            }
+        }
+
+        if (!assigned) lines.add(currentPlayer.getUsername() + " " + codeWord.getDecipheredCode() + " " + codeType.name());
+        io.setFileLines(Constants.GAME_DATA_TXT_FILE, lines);
+        System.out.println("Saved game successfully...");
     }
 
 
@@ -149,6 +221,15 @@ public class Game {
     public String undoGuess() {
         if (!prevGuess.isEmpty()) {
             System.out.printf("your previous guess was: %s\n", prevGuess);
+
+            // undoing calculations for the guess
+            if (!undoUsed) {
+                BullsAndCowsTuple bullsAndCowsTuple = calculateBullsAndCows(prevGuess, codeWord.getDecipheredCode());
+                if (bullsAndCowsTuple.bulls() > 0) currentPlayer.decrementBulls();
+                if (bullsAndCowsTuple.cows() > 0) currentPlayer.decrementCows();
+                currentPlayer.decrementGuesses();
+                undoUsed = true;
+            }
         } else {
             System.out.println("You have not entered a valid guess yet.");
         }
