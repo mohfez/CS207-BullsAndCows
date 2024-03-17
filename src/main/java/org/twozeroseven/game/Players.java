@@ -53,6 +53,7 @@ public class Players {
 
             if (player.getCodesAttempted() < 0) throw new IOException("Codes attempted cannot be negative");
             player.updateCodesDeciphered(Integer.parseInt(matcher.group(6)));
+
             if (player.getCodesDeciphered() < 0) throw new IOException("Codes deciphered cannot be negative");
             if (player.getCodesAttempted() < player.getCodesDeciphered()) throw new IOException("Cannot have less attempts than codes deciphered");
 
