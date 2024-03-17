@@ -21,14 +21,12 @@ public class PlayersTest {
         removeTestPlayer(player); //removing any 'test' player (if they exist)
     }
     public void initialiseTesting() throws IOException {
-        Players players = new Players();
         Player player = new Player("test");  //initialising test player#
         removeTestPlayer(player); //removing any 'test' player (if they exist)
     }
 
     public void removeTestPlayer(Player player) throws IOException { //helper to remove the test player from file
         IOManager io = new IOManager();
-        String removeItem = player.getUsername();
         ArrayList<String> lines = io.getFileLines(Constants.PLAYERS_TXT_FILE);
         for (int i = 0; i < lines.size(); i++) {
             if ("test".equals(lines.get(i).substring(0, 4))) {
@@ -84,7 +82,6 @@ public class PlayersTest {
 
     public String lineFinder(Player player) throws IOException { //helper to remove the test player from file
         IOManager io = new IOManager();
-        String removeItem = player.getUsername();
         ArrayList<String> lines = io.getFileLines(Constants.PLAYERS_TXT_FILE);
         for (int i = 0; i < lines.size(); i++) {
             if ("test".equals(lines.get(i).substring(0, 4))) {
