@@ -1,11 +1,8 @@
 package org.twozeroseven.game;
-import java.io.File;
+import java.io.*;
 import java.util.Scanner;
 import java.util.ArrayList;
 import java.util.regex.*;
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStreamReader;
 
 public class IOManager {
     private final BufferedReader reader;
@@ -68,6 +65,19 @@ public class IOManager {
     }
 
     /**
+     * Assigns all lines to a file (overwriting its contents).
+     * @param file_location The file location.
+     * @param lines The array of string to add to the file.
+     */
+    public void setFileLines(String file_location, ArrayList<String> lines) throws IOException {
+        FileWriter writer = new FileWriter(file_location);
+        for (int i = 0; i < lines.size(); i++) {
+            writer.write(lines.get(i));
+        }
+        writer.close();
+    }
+
+    /**
      * Read all lines from a file.
      * @param file_location The file location.
      * @return All the lines in the file.
@@ -83,5 +93,24 @@ public class IOManager {
 
         reader.close();
         return res;
+    }
+
+    /**
+     * Displays all of a player's statistics
+     * @param player The player whose statistics are to be displayed
+     */
+    public void displayStatistics(Player player) {
+        if (player.getCodesAttempted() == 0) {
+            System.out.println("Could not display statistics for player " + player.getUsername() + " as they have played no games.");
+        } else {
+            System.out.println("Player " + player.getUsername() + " has guessed " + player.getBulls() + " bulls and " + player.getCows() + " cows. They have made a total of " + player.getGuesses() + " guesses.");
+            if (player.getGuesses() != 0) {
+                System.out.println("This gives them a bulls accuracy of " + (player.getBulls() * 100 / player.getGuesses()) + "% and a cows accuracy of " + (player.getCows() * 100 / player.getGuesses()) + "%.");
+            } else {
+                System.out.println("As no guesses have been made, the bulls accuracy and cows accuracy cannot be calculated.");
+            }
+            System.out.println("They have attempted to solve " + player.getCodesAttempted() + " secret codes, and successfully solved " + player.getCodesDeciphered() + " secret codes.");
+            System.out.println("This gives them an accuracy of " + (player.getCodesDeciphered() * 100 / player.getCodesAttempted()) + "%.");
+        }
     }
 }
