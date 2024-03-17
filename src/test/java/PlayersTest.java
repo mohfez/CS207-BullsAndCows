@@ -7,7 +7,6 @@ import java.io.IOException;
 import java.util.ArrayList;
 
 public class PlayersTest {
-
     @Test
     public void fileHandlingPlayerTest() throws IOException { //testing if saving and loading players work correctly
         initialiseTesting();
@@ -20,6 +19,7 @@ public class PlayersTest {
         assert (players.findPlayer("test") != null) : "test player doesn't exists in file";
         removeTestPlayer(player); //removing any 'test' player (if they exist)
     }
+
     public void initialiseTesting() throws IOException {
         Player player = new Player("test");  //initialising test player#
         removeTestPlayer(player); //removing any 'test' player (if they exist)
