@@ -28,7 +28,7 @@ public class PlayersTest {
     public void removeTestPlayer(Player player) throws IOException { //helper to remove the test player from file
         IOManager io = new IOManager();
         ArrayList<String> lines = io.getFileLines(Constants.PLAYERS_TXT_FILE);
-        for (int i = 0; i < lines.size(); i++) {
+        for (int i = lines.size() - 1; i >= 0; i--) {
             if ("test".equals(lines.get(i).substring(0, 4))) {
                 lines.remove(i);
             }
