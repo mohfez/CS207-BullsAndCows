@@ -14,8 +14,8 @@ public class Game {
     private SecretCodeType codeType;
     private String prevGuess;
     private boolean undoUsed;
-    private Pattern pattern;
-    private IOManager io;
+    private final Pattern pattern;
+    private final IOManager io;
 
     /**
      * Prepare an instance of a game.
@@ -56,11 +56,14 @@ public class Game {
         for (int i = 0; i < lines.size(); i++) {
             Matcher matcher = pattern.matcher(lines.get(i));
             if (!matcher.find()) throw new IOException("Line in file game_data did not match expected format");
+
             if (!matcher.group(1).equals(currentPlayer.getUsername())) continue;
             codeType = SecretCodeType.valueOf(matcher.group(3));
             codeWord = new SecretCode();
+
             if (!isGuessValid(matcher.group(2))) throw new IOException("Invalid code provided");
             codeWord.setDecipheredCode(matcher.group(2));
+
             return true;
         }
         return false;
@@ -113,11 +116,11 @@ public class Game {
         if (!isGuessValid(guess)) return GameStatus.IN_GAME;
 
         // calculate bulls and cows
-        BullsAndCows bullsAndCows = calculateBullsAndCows(guess, codeWord.getDecipheredCode());
+        BullsAndCowsTuple bullsAndCowsTuple = calculateBullsAndCows(guess, codeWord.getDecipheredCode());
 
         // update bulls, cows, and guesses
-        if (bullsAndCows.getBulls() > 0) currentPlayer.incrementBulls();
-        if (bullsAndCows.getCows() > 0) currentPlayer.incrementCows();
+        if (bullsAndCowsTuple.bulls() > 0) currentPlayer.incrementBulls();
+        if (bullsAndCowsTuple.cows() > 0) currentPlayer.incrementCows();
         currentPlayer.incrementGuesses();
 
         // got guess correct
@@ -130,7 +133,7 @@ public class Game {
 
         prevGuess = guess; // set previous guess
         undoUsed = false; // allows calculation to be reversed later if needed
-        System.out.printf("%s bulls and %s cows\n", bullsAndCows.getBulls(), bullsAndCows.getCows()); // print bulls and cows
+        System.out.printf("%s bulls and %s cows\n", bullsAndCowsTuple.bulls(), bullsAndCowsTuple.cows()); // print bulls and cows
         return GameStatus.IN_GAME;
     }
 
@@ -144,16 +147,19 @@ public class Game {
         for (int i = 0; i < lines.size() && !assigned; i++) {
             Matcher matcher = pattern.matcher(lines.get(i));
             if (!matcher.find()) throw new IOException("Invalid line format provided in GAME_DATA file");
+
             if (matcher.group(1).equals(currentPlayer.getUsername())) {
                 String chooseContinue = io.getInputFromOptions("You currently have a game saved. Would you like to overwrite this? (yes or no)", "Invalid option provided. Please enter yes or no. E.g. 'yes' (without the quotation marks)", new String[]{"yes", "no"});
                 if (chooseContinue.equals("no")) {
                     System.out.println("The player's stored secret code was not overwritten");
                     return;
                 }
+
                 lines.set(i, currentPlayer.getUsername() + " " + codeWord.getDecipheredCode() + " " + codeType.name());
                 assigned = true;
             }
         }
+
         if (!assigned) lines.add(currentPlayer.getUsername() + " " + codeWord.getDecipheredCode() + " " + codeType.name());
         io.setFileLines(Constants.GAME_DATA_TXT_FILE, lines);
         System.out.println("Saved game successfully...");
@@ -218,9 +224,9 @@ public class Game {
 
             // undoing calculations for the guess
             if (!undoUsed) {
-                BullsAndCows bullsAndCows = calculateBullsAndCows(prevGuess, codeWord.getDecipheredCode());
-                if (bullsAndCows.getBulls() > 0) currentPlayer.decrementBulls();
-                if (bullsAndCows.getCows() > 0) currentPlayer.decrementCows();
+                BullsAndCowsTuple bullsAndCowsTuple = calculateBullsAndCows(prevGuess, codeWord.getDecipheredCode());
+                if (bullsAndCowsTuple.bulls() > 0) currentPlayer.decrementBulls();
+                if (bullsAndCowsTuple.cows() > 0) currentPlayer.decrementCows();
                 currentPlayer.decrementGuesses();
                 undoUsed = true;
             }
@@ -241,21 +247,23 @@ public class Game {
     /**
      * Once solution is revealed/found, clear the saved game from file
      */
-
     public void clearSavedGame() throws IOException {
         IOManager io = new IOManager();
         ArrayList<String> lines = io.getFileLines(Constants.GAME_DATA_TXT_FILE);
+
         for (int i = 0; i < lines.size(); i++) {
             Matcher matcher = pattern.matcher(lines.get(i));
             if (!matcher.find()) throw new IOException("Invalid line format provided in GAME_DATA file");
+
             if (matcher.group(1).equals(currentPlayer.getUsername())) {
                 lines.remove(i);
-                System.out.println("successful");
+                System.out.println("Cleared saved game successfully.");
                 io.setFileLines(Constants.GAME_DATA_TXT_FILE, lines);
                 return;
             }
         }
-        System.out.println("nothing to remove from load");
+
+        System.out.println("Nothing to remove from load.");
     }
 
     /**
@@ -263,8 +271,7 @@ public class Game {
      * @param code The code to calculate bulls and cows for
      * @return The bulls and cows calculated
      */
-
-    public BullsAndCows calculateBullsAndCows(String guess, String code) {
+    public BullsAndCowsTuple calculateBullsAndCows(String guess, String code) {
         HashMap<Character, Integer> cowMap = new HashMap<>();
         int bulls = 0, cows = 0;
 
@@ -282,6 +289,6 @@ public class Game {
             }
         }
 
-        return new BullsAndCows(bulls, cows);
+        return new BullsAndCowsTuple(bulls, cows);
     }
 }
