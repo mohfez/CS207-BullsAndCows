@@ -46,34 +46,34 @@ public class PlayersTest {
 
         Game game = new Game(player, SecretCodeType.NUMBER, players); //setting a custom code
         SecretCode sc = new SecretCode();
-        sc.setDecipheredCode("1234");
+        sc.setDecipheredCode("12345678");
         game.customGame(sc);
 
         //format is saved as this: username, bulls, cows, guesses, codesAttempted, codesDeciphered;
         assert(lineFinder(player).equals("test 0 0 0 0 0")) : "player has statistics even though they haven't played a single game";
         //testing how it treats average game play
-        game.playGame("4321"); //increment cows
-        game.playGame("0234"); //increment bulls
-        game.playGame("1243"); //increment cows and bulls
-        game.playGame("1234"); //increment bulls (and solved game)
+        game.playGame("43219867"); //increment cows
+        game.playGame("02345678"); //increment bulls
+        game.playGame("12435678"); //increment cows and bulls
+        game.playGame("12345678"); //increment bulls (and solved game)
         players.savePlayers();
         assert(lineFinder(player).equals("test 3 2 4 1 1")) : "1. invalid statistics";
 
         //testing how it treats a game that wasn't finished
         //new game for the 'codesAttempted' counter
         game = new Game(player, SecretCodeType.NUMBER, players);
-        sc.setDecipheredCode("1234");
+        sc.setDecipheredCode("12345678");
         game.customGame(sc);
-        game.playGame("4389");
+        game.playGame("43219867");
         game.playGame("/solution");
         players.savePlayers();
         assert(lineFinder(player).equals("test 3 3 5 2 1")) : "2. invalid statistics";
 
         //testing how undos are treated
         game = new Game(player, SecretCodeType.NUMBER, players);
-        sc.setDecipheredCode("1234");
+        sc.setDecipheredCode("12345678");
         game.customGame(sc);
-        game.playGame("1254");
+        game.playGame("12546327");
         game.playGame("/undo");
         game.playGame("/solution");
         players.savePlayers();
