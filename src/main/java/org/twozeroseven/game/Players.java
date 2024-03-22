@@ -73,6 +73,18 @@ public class Players {
     }
 
     /**
+     * Show the player the top 10 leaderboard.
+     */
+    public void showLeaderboard() {
+        System.out.println("Leaderboard for the top 10 scorers:");
+        System.out.println("Username\t\t\tCodes Deciphered");
+
+        for (Player p : getTop10()) {
+            System.out.printf("%-15s\t\t%d\n", p.getUsername().length() > 11 ? p.getUsername().substring(0, 11) + "..." : p.getUsername(), p.getCodesDeciphered());
+        }
+    }
+
+    /**
      * @return Gets the top 10 players in the leaderboard.
      */
     public ArrayList<Player> getTop10() {
