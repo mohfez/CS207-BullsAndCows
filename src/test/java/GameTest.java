@@ -53,12 +53,12 @@ public class GameTest {
         // check if entering guesses work
         Game game = new Game(new Player("test"), SecretCodeType.WORD, players); //word test
 
-        assert(game.enterGuess("ABCD").equals("abcd")) : "didn't parse input correctly";
-        assert(game.enterGuess("aybg").equals("aybg")) : "didn't parse input correctly";
+        assert(game.enterGuess("ABCDEFGH").equals("abcdefgh")) : "didn't parse input correctly";
+        assert(game.enterGuess("aybgwert").equals("aybgwert")) : "didn't parse input correctly";
 
         game = new Game(new Player("test"), SecretCodeType.NUMBER, players); //number test
 
-        assert(game.enterGuess("1234").equals("1234")) : "didn't parse input correctly";
+        assert(game.enterGuess("12345678").equals("12345678")) : "didn't parse input correctly";
     }
 
     @Test
@@ -66,23 +66,23 @@ public class GameTest {
         //Valid tests
         Game game = new Game(new Player("test"), SecretCodeType.NUMBER, players); //Numbers test
 
-        assert(game.isGuessValid("4123")) : "didn't accept valid input";
-        assert(game.isGuessValid("0189")) : "didn't accept valid input";
+        assert(game.isGuessValid("41235678")) : "didn't accept valid input";
+        assert(game.isGuessValid("01892345")) : "didn't accept valid input";
 
         game = new Game(new Player("test"), SecretCodeType.WORD, players); //Words test
 
-        assert(game.isGuessValid("tyxw")) : "didn't accept valid input";
-        assert(game.isGuessValid("AGRQ")) : "uppercase should be accepted as well";
+        assert(game.isGuessValid("tyxwabcd")) : "didn't accept valid input";
+        assert(game.isGuessValid("AGRQBCDE")) : "uppercase should be accepted as well";
 
         //Invalid tests
         assert(!game.isGuessValid("srt")) : "accepted input that was too short"; //length test
-        assert(!game.isGuessValid("longer")) : "accepted input that was too long";
+        assert(!game.isGuessValid("longerabcd")) : "accepted input that was too long";
         assert(!game.isGuessValid("")) : "accepted empty input";
 
-        assert(!game.isGuessValid("4123")) : "accepted wrong characters" ; //character(s) test
-        assert(!game.isGuessValid("b67a")) : "accepted wrong characters";
-        assert(!game.isGuessValid("c ol")) : "accepted invalid characters";
-        assert(!game.isGuessValid("cool")) : "accepted duplicate characters"; //duplicate characters count as invalid
+        assert(!game.isGuessValid("41236789")) : "accepted wrong characters" ; //character(s) test
+        assert(!game.isGuessValid("b67amnop")) : "accepted wrong characters";
+        assert(!game.isGuessValid("c oldany")) : "accepted invalid characters";
+        assert(!game.isGuessValid("cooleste")) : "accepted duplicate characters"; //duplicate characters count as invalid
     }
 
     @Test
@@ -94,15 +94,15 @@ public class GameTest {
         assert(game.playGame("/undo") == GameStatus.IN_GAME) : "doesn't continue game after /u is inputted"; //ensures game continues (returns IN_GAME) if /u is inputted
         assert(game.undoGuess().equals("")); //empty guess check
 
-        game.playGame("1234"); //valid guess check
-        assert(game.undoGuess().equals("1234")) : "didn't show previous valid guess";
-        game.playGame("5341");
-        assert(game.undoGuess().equals("5341")) : "didn't show previous valid guess";
+        game.playGame("12345678"); //valid guess check
+        assert(game.undoGuess().equals("12345678")) : "didn't show previous valid guess";
+        game.playGame("53412978");
+        assert(game.undoGuess().equals("53412978")) : "didn't show previous valid guess";
 
         game.playGame("12"); //invalid guess check; ensure it shows the previous valid guess (in this case:5341)
-        assert(game.undoGuess().equals("5341")) : "displayed invalid guess";
-        game.playGame("abcd");
-        assert(game.undoGuess().equals("5341")) : "displayed invalid guess";
+        assert(game.undoGuess().equals("53412978")) : "displayed invalid guess";
+        game.playGame("abcdefgh");
+        assert(game.undoGuess().equals("53412978")) : "displayed invalid guess";
 
         // check if it shows the solution when requested
         assert(game.playGame("/solution") == GameStatus.SHOW_SOLUTION) : "didn't show solution"; //returns SHOW_SOLUTION if the solution was shown

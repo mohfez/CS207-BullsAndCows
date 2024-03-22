@@ -32,7 +32,7 @@ public class Game {
         codeWord = requestCode(codeType);
         prevGuess = "";
         undoUsed = false;
-        pattern = Pattern.compile("^(\\w+)\\s+([a-zA-Z\\d]{4})\\s+(WORD|NUMBER)$"); // for caching
+        pattern = Pattern.compile("^(\\w+)\\s+([a-zA-Z\\d]{" + Constants.SECRET_CODE_LENGTH + "})\\s+(WORD|NUMBER)$"); // for caching
         io = new IOManager();
         hintsUsed = new HashSet<Integer>();
     }
@@ -172,7 +172,6 @@ public class Game {
                 output.append('_');
             }
         }
-
         return output.toString();
     }
 
@@ -278,8 +277,9 @@ public class Game {
     /**
      * Show solution.
      */
-    public void showSolution() {
+    public String showSolution() {
         System.out.printf("The secret code word was: %s\n", codeWord.getDecipheredCode());
+        return codeWord.getDecipheredCode();
     }
 
     /**
