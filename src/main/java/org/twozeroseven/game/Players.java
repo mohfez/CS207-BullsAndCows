@@ -78,7 +78,7 @@ public class Players {
      * Show the player the top 10 in a leaderboard using a list of players.
      */
     public ArrayList<Player> showLeaderboard(ArrayList<Player> players) {
-        ArrayList<Player> top10 = getTop10(players);
+        ArrayList<Player> top10 = (ArrayList<Player>) players.stream().sorted().limit(10).collect(Collectors.toList());
         if(top10.isEmpty()) {
             System.out.println("No players have set a high score yet. Be the first!");
             return new ArrayList<Player>();
@@ -95,13 +95,6 @@ public class Players {
         for (int i = 0; i < 10 - top10.size(); i++) System.out.println(); // blank spaces
         System.out.println("----------------------------------");
         return top10;
-    }
-
-    /**
-     * @return Gets the top 10 players from a list of players.
-     */
-    public ArrayList<Player> getTop10(ArrayList<Player> players) {
-        return (ArrayList<Player>) players.stream().sorted().limit(10).collect(Collectors.toList());
     }
 
     /**
