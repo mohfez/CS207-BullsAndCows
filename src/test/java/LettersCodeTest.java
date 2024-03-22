@@ -16,7 +16,7 @@ public class LettersCodeTest {
             ArrayList<Character> chars = new ArrayList<>();
             String word = new LettersCode(Constants.WORDS_TXT_FILE).getDecipheredCode();
 
-            assert(word.length() == 4);
+            assert(word.length() == Constants.SECRET_CODE_LENGTH);
 
             for (int i = 0; i < word.length(); i++) {
                 if (chars.contains(word.charAt(i))) fail("Word is not an isogram: " + word);
@@ -30,7 +30,7 @@ public class LettersCodeTest {
         ArrayList<String> words = new IOManager().getFileLines(Constants.WORDS_TXT_FILE);
 
         for (String word : words) {
-            assert(word.length() == 4);
+            assert(word.length() == Constants.SECRET_CODE_LENGTH);
 
             ArrayList<Character> chars = new ArrayList<>();
             for (int i = 0; i < word.length(); i++) {

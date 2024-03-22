@@ -6,11 +6,12 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 public class Players {
-    private ArrayList<Player> allPlayers;
+    private final ArrayList<Player> allPlayers;
 
-    private IOManager io;
+    private final IOManager io;
 
     /**
      * Prepare an instance of Players
@@ -60,6 +61,7 @@ public class Players {
             usernames.add(player.getUsername());
             players.add(player);
         }
+
         return players;
     }
 
@@ -68,6 +70,13 @@ public class Players {
      */
     public ArrayList<Player> getAllPlayers() {
         return allPlayers;
+    }
+
+    /**
+     * @return Gets the top 10 players in the leaderboard.
+     */
+    public ArrayList<Player> getTop10() {
+        return (ArrayList<Player>) allPlayers.stream().limit(10).sorted().collect(Collectors.toList());
     }
 
     /**
