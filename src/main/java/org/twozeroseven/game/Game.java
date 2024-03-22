@@ -4,6 +4,7 @@ import org.twozeroseven.secret_codes.*;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -17,6 +18,7 @@ public class Game {
     private final Pattern pattern;
     private final IOManager io;
     private final Players players;
+    private final HashSet<Integer> hintsUsed;
 
     /**
      * Prepare an instance of a game.
@@ -32,12 +34,13 @@ public class Game {
         undoUsed = false;
         pattern = Pattern.compile("^(\\w+)\\s+([a-zA-Z\\d]{4})\\s+(WORD|NUMBER)$"); // for caching
         io = new IOManager();
+        hintsUsed = new HashSet<Integer>();
     }
 
     /**
      * Prepare an instance of a game.
-     * @param player
-     * @throws IOException
+     * @param player The current player.
+     * @throws IOException Failed to load code.
      */
     public Game(Player player, Players players) throws IOException {
         currentPlayer = player;
@@ -48,6 +51,7 @@ public class Game {
         undoUsed = false;
         pattern = Pattern.compile("^(\\w+)\\s+([a-zA-Z\\d]{4})\\s+(WORD|NUMBER)$"); // for caching
         io = new IOManager();
+        hintsUsed = new HashSet<Integer>();
     }
 
     /**
@@ -108,7 +112,15 @@ public class Game {
                 undoGuess();
                 return GameStatus.IN_GAME;
             case "/lb": // leaderboard
-                showLeaderboard();
+                players.showLeaderboard();
+                return GameStatus.IN_GAME;
+            case "/hint":
+                if (hintsUsed.size() == Constants.SECRET_CODE_LENGTH) {
+                    System.out.println("Used up all the hints.");
+                } else {
+                    String hint = getHint();
+                    System.out.printf(hint.isEmpty() ? "You have not entered a guess yet.\n" : "Hint: %s\n", hint);
+                }
                 return GameStatus.IN_GAME;
             case "/quit": // quit game
                 System.out.println("Quitting game...");
@@ -144,7 +156,24 @@ public class Game {
      * @return Get a hint using the previous guess.
      */
     public String getHint() {
-        return "";
+        if (prevGuess.isEmpty() || prevGuess.length() != codeWord.getDecipheredCode().length()) return "";
+        StringBuilder output = new StringBuilder();
+        boolean gaveHint = false;
+
+        for (int i = 0; i < codeWord.getDecipheredCode().length(); i++) {
+            char prevGuessChar = prevGuess.charAt(i);
+            char secretWordChar = codeWord.getDecipheredCode().charAt(i);
+
+            if (!gaveHint && !hintsUsed.contains(i) && prevGuessChar != secretWordChar) {
+                output.append(secretWordChar);
+                hintsUsed.add(i);
+                gaveHint = true;
+            } else {
+                output.append('_');
+            }
+        }
+
+        return output.toString();
     }
 
     /**
@@ -173,18 +202,6 @@ public class Game {
         if (!assigned) lines.add(currentPlayer.getUsername() + " " + codeWord.getDecipheredCode() + " " + codeType.name());
         io.setFileLines(Constants.GAME_DATA_TXT_FILE, lines);
         System.out.println("Saved game successfully...");
-    }
-
-    /**
-     * Show the player the top 10 leaderboard.
-     */
-    public void showLeaderboard() {
-        System.out.println("Leaderboard for the top 10 scorers:");
-        System.out.println("Username\t\t\tCodes Deciphered");
-
-        for (Player p : players.getTop10()) {
-            System.out.printf("%-15s\t\t%d\n", p.getUsername().length() > 11 ? p.getUsername().substring(0, 11) + "..." : p.getUsername(), p.getCodesDeciphered());
-        }
     }
 
     /**
