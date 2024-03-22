@@ -6,10 +6,10 @@ import org.twozeroseven.secret_codes.SecretCodeType;
 import java.io.IOException;
 
 public class GameTest {
-    private Players players;
+    private static Players players;
 
     @BeforeAll
-    public void initialise() {
+    public static void initialise() {
         try {
             players = new Players();
         } catch (IOException err) {
