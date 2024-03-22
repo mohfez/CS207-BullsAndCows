@@ -67,7 +67,6 @@ public class Sprint3Test {
         for(int i = 0; i < 10; i++) {
             testDetails tD = testList.get(i);
             Player player = lb.get(i);
-            System.out.println(tD.user + "," + player.getUsername());
             if(!(player.getUsername().equals(tD.user()) && player.getCodesDeciphered() == tD.codes)) {
                 assert(false) : "invalid player found in leaderboard";
             }
@@ -78,7 +77,6 @@ public class Sprint3Test {
         addToTestFile(new ArrayList<testDetails>());
         lb =  players.getPlayersFromFile("src/test/testPlayers.txt"); //should not throw an error.
         //checking if the empty leaderboard is handled correctly
-        System.out.println(players.showLeaderboard(lb, true).size());
         assert(players.showLeaderboard(lb, true).size() == 0) : "leaderboard did not throw an error message when empty.";
 
     }
@@ -144,11 +142,6 @@ public class Sprint3Test {
                     swap = true;
                 }
             }
-        }
-
-        for(testDetails td : testList)
-        {
-            System.out.println(", td:" + td.codes + "," + td.user);
         }
     }
 }
