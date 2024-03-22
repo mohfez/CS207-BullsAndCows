@@ -44,7 +44,7 @@ public class PlayersTest {
         players.addPlayer(player);
         players.savePlayers();
 
-        Game game = new Game(player, SecretCodeType.NUMBER); //setting a custom code
+        Game game = new Game(player, SecretCodeType.NUMBER, players); //setting a custom code
         SecretCode sc = new SecretCode();
         sc.setDecipheredCode("1234");
         game.customGame(sc);
@@ -61,7 +61,7 @@ public class PlayersTest {
 
         //testing how it treats a game that wasn't finished
         //new game for the 'codesAttempted' counter
-        game = new Game(player, SecretCodeType.NUMBER);
+        game = new Game(player, SecretCodeType.NUMBER, players);
         sc.setDecipheredCode("1234");
         game.customGame(sc);
         game.playGame("4389");
@@ -70,7 +70,7 @@ public class PlayersTest {
         assert(lineFinder(player).equals("test 3 3 5 2 1")) : "2. invalid statistics";
 
         //testing how undos are treated
-        game = new Game(player, SecretCodeType.NUMBER);
+        game = new Game(player, SecretCodeType.NUMBER, players);
         sc.setDecipheredCode("1234");
         game.customGame(sc);
         game.playGame("1254");

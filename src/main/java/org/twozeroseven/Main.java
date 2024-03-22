@@ -13,7 +13,7 @@ public class Main {
         try {
             players = new Players();
         } catch (IOException err) {
-            System.out.println("Failed to read from player file");
+            System.out.println("Failed to read from player file: " + err.getMessage());
             return;
         }
 
@@ -41,7 +41,7 @@ public class Main {
                     Game game;
                     if (typeInput.equals("load")) {
                         try {
-                            game = new Game(player);
+                            game = new Game(player, players);
                         } catch (IOException err) {
                             status = GameStatus.WORD_FILE_MISSING;
                             break;
@@ -61,7 +61,7 @@ public class Main {
                         }
                     } else {
                         try {
-                            game = new Game(player, SecretCodeType.valueOf(typeInput.toUpperCase()));
+                            game = new Game(player, SecretCodeType.valueOf(typeInput.toUpperCase()), players);
                         } catch (IOException err) {
                             status = GameStatus.WORD_FILE_MISSING;
                             break;

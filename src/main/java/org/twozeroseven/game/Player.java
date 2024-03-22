@@ -1,8 +1,8 @@
 package org.twozeroseven.game;
 
-public class Player
+public class Player implements Comparable<Player>
 {
-    private String username;
+    private final String username;
     private int numberOfBulls;
     private int numberOfCows;
     private int numberOfGuesses;
@@ -152,5 +152,15 @@ public class Player
      */
     public int getGuesses() {
         return numberOfGuesses;
+    }
+
+    /**
+     * Compares the amount of codes deciphered with another player.
+     * @param p the player to be compared.
+     * @return
+     */
+    @Override
+    public int compareTo(Player p) {
+        return (int) Math.signum(p.getCodesDeciphered() - codesDeciphered);
     }
 }

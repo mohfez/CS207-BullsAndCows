@@ -1,16 +1,26 @@
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-import org.twozeroseven.game.Game;
-import org.twozeroseven.game.GameStatus;
-import org.twozeroseven.game.Player;
+import org.twozeroseven.game.*;
 import org.twozeroseven.secret_codes.SecretCodeType;
 
 import java.io.IOException;
 
 public class GameTest {
+    private Players players;
+
+    @BeforeAll
+    public void initialise() {
+        try {
+            players = new Players();
+        } catch (IOException err) {
+            System.out.println("Failed to read from player file: " + err.getMessage());
+        }
+    }
+
     @Test
     public void requestCodeTest() throws IOException {
         // check if requesting codeword works
-        Game game = new Game(new Player("test"), SecretCodeType.WORD); //word test
+        Game game = new Game(new Player("test"), SecretCodeType.WORD, players); //word test
 
         for (int i = 0; i < 20; i++) {
             assert(requestCodeHelper(game.requestCode(SecretCodeType.WORD).getDecipheredCode(), false)) : "didn't request code in proper format (word)";
@@ -22,15 +32,15 @@ public class GameTest {
     }
 
     public boolean requestCodeHelper(String curr, boolean isNumber) { //for checking if the requested code is in the right format
-        if (curr.length() != 4)
+        if (curr.length() != Constants.SECRET_CODE_LENGTH)
             return false;
 
-        for (int i = 0; i < 4 && isNumber; i++) {
+        for (int i = 0; i < Constants.SECRET_CODE_LENGTH && isNumber; i++) {
             int temp = curr.charAt(i) - '0';
             if (temp < 0 || temp > 9) return false;
         }
 
-        for (int i = 0; i < 4 && !isNumber; i++) {
+        for (int i = 0; i < Constants.SECRET_CODE_LENGTH && !isNumber; i++) {
             int temp = curr.charAt(i) - 'a';
             if (temp < 0 || temp > 26) return false;
         }
@@ -41,12 +51,12 @@ public class GameTest {
     @Test
     public void enterGuessTest() throws IOException {
         // check if entering guesses work
-        Game game = new Game(new Player("test"), SecretCodeType.WORD); //word test
+        Game game = new Game(new Player("test"), SecretCodeType.WORD, players); //word test
 
         assert(game.enterGuess("ABCD").equals("abcd")) : "didn't parse input correctly";
         assert(game.enterGuess("aybg").equals("aybg")) : "didn't parse input correctly";
 
-        game = new Game(new Player("test"), SecretCodeType.NUMBER); //number test
+        game = new Game(new Player("test"), SecretCodeType.NUMBER, players); //number test
 
         assert(game.enterGuess("1234").equals("1234")) : "didn't parse input correctly";
     }
@@ -54,12 +64,12 @@ public class GameTest {
     @Test
     public void isGuessValidTest() throws IOException {
         //Valid tests
-        Game game = new Game(new Player("test"), SecretCodeType.NUMBER); //Numbers test
+        Game game = new Game(new Player("test"), SecretCodeType.NUMBER, players); //Numbers test
 
         assert(game.isGuessValid("4123")) : "didn't accept valid input";
         assert(game.isGuessValid("0189")) : "didn't accept valid input";
 
-        game = new Game(new Player("test"), SecretCodeType.WORD); //Words test
+        game = new Game(new Player("test"), SecretCodeType.WORD, players); //Words test
 
         assert(game.isGuessValid("tyxw")) : "didn't accept valid input";
         assert(game.isGuessValid("AGRQ")) : "uppercase should be accepted as well";
@@ -77,7 +87,7 @@ public class GameTest {
 
     @Test
     public void commandsTest() throws IOException { //Putting the command clauses together seems better.
-        Game game = new Game(new Player("test"), SecretCodeType.NUMBER); //Game type shouldn't matter here. Number is faster to initialise.
+        Game game = new Game(new Player("test"), SecretCodeType.NUMBER, players); //Game type shouldn't matter here. Number is faster to initialise.
 
 
         // check if it shows last inputted (valid) guess. Why valid? It's more consistent that way.
@@ -104,7 +114,7 @@ public class GameTest {
 
     @Test
     public void fileHandlingGameTest() throws IOException { // testing if fileHandling works exactly as expected
-        Game game = new Game(new Player("test"), SecretCodeType.NUMBER); //Game type shouldn't matter here. Number is faster to initialise.
+        Game game = new Game(new Player("test"), SecretCodeType.NUMBER, players); //Game type shouldn't matter here. Number is faster to initialise.
 
         game.clearSavedGame(); //just so that if 'test' player has a saved game already, it clears it.
 

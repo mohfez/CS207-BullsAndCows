@@ -16,15 +16,17 @@ public class Game {
     private boolean undoUsed;
     private final Pattern pattern;
     private final IOManager io;
+    private final Players players;
 
     /**
      * Prepare an instance of a game.
      * @param player The current player.
      */
-    public Game(Player player, SecretCodeType codeType) throws IOException {
+    public Game(Player player, SecretCodeType codeType, Players players) throws IOException {
         currentPlayer = player;
         currentPlayer.incrementCodesAttempted();
         this.codeType = codeType;
+        this.players = players;
         codeWord = requestCode(codeType);
         prevGuess = "";
         undoUsed = false;
@@ -37,9 +39,10 @@ public class Game {
      * @param player
      * @throws IOException
      */
-    public Game(Player player) throws IOException {
+    public Game(Player player, Players players) throws IOException {
         currentPlayer = player;
         this.codeType = SecretCodeType.WORD;
+        this.players = players;
         codeWord = requestCode(this.codeType);
         prevGuess = "";
         undoUsed = false;
@@ -105,8 +108,8 @@ public class Game {
                 undoGuess();
                 return GameStatus.IN_GAME;
             case "/lb": // leaderboard
-                System.out.println("Not implemented yet.");
-                break;
+                showLeaderboard();
+                return GameStatus.IN_GAME;
             case "/quit": // quit game
                 System.out.println("Quitting game...");
                 return GameStatus.QUIT;
@@ -138,6 +141,13 @@ public class Game {
     }
 
     /**
+     * @return Get a hint using the previous guess.
+     */
+    public String getHint() {
+        return "";
+    }
+
+    /**
      * Saves the user's secret code to a file
      */
     public void saveGame() throws IOException {
@@ -165,6 +175,17 @@ public class Game {
         System.out.println("Saved game successfully...");
     }
 
+    /**
+     * Show the player the top 10 leaderboard.
+     */
+    public void showLeaderboard() {
+        System.out.println("Leaderboard for the top 10 scorers:");
+        System.out.println("Username\t\t\tCodes Deciphered");
+
+        for (Player p : players.getTop10()) {
+            System.out.printf("%-15s\t\t%d\n", p.getUsername().length() > 11 ? p.getUsername().substring(0, 11) + "..." : p.getUsername(), p.getCodesDeciphered());
+        }
+    }
 
     /**
      * Is the guess made by the user valid?
@@ -172,9 +193,9 @@ public class Game {
      * @return Whether it's valid or not.
      */
     public boolean isGuessValid(String guess) {
-        // guess must be 4 chars long
-        if (guess.length() != 4) {
-            System.out.println("invalid length. Guess must be length 4");
+        // guess must be x chars long
+        if (guess.length() != Constants.SECRET_CODE_LENGTH) {
+            System.out.printf("invalid length. Guess must be length %s\n", Constants.SECRET_CODE_LENGTH);
             return false;
         }
 
