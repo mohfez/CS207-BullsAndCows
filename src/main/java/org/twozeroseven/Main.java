@@ -37,7 +37,7 @@ public class Main {
                     io.displayStatistics(player);
                     break;
                 case "leaderboard":
-                    players.showLeaderboard();
+                    players.showLeaderboard(players.getAllPlayers());
                     break;
                 case "game":
                     String typeInput = io.getInputFromOptions("Please enter the type of game ('word' or 'number') or 'load' to load the stored game", "Did not receive valid option. Please enter word, 'load' or 'number' e.g. 'word' (without quotation marks)", new String[] {"word", "number", "load"});
