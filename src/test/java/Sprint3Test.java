@@ -61,7 +61,7 @@ public class Sprint3Test {
         ArrayList<Player> plyrs = players.getPlayersFromFile("src/test/testPlayers.txt"); //should not throw an error.
         //this simply just fetches the data from the test file.
 
-        ArrayList<Player> lb = players.showLeaderboard(plyrs, false); //testing how the leaderboard is laid out.
+        ArrayList<Player> lb = players.showLeaderboard(plyrs); //testing how the leaderboard is laid out.
 
         //checking if the ordering of the leaderboard is correct
         for(int i = 0; i < 10; i++) {
@@ -77,7 +77,7 @@ public class Sprint3Test {
         addToTestFile(new ArrayList<testDetails>());
         lb =  players.getPlayersFromFile("src/test/testPlayers.txt"); //should not throw an error.
         //checking if the empty leaderboard is handled correctly
-        assert(players.showLeaderboard(lb, true).size() == 0) : "leaderboard did not throw an error message when empty.";
+        assert(players.showLeaderboard(lb).size() == 0) : "leaderboard did not throw an error message when empty.";
 
     }
 
@@ -121,21 +121,20 @@ public class Sprint3Test {
     public void addToTestFile(ArrayList<testDetails> testList) throws IOException {
         IOManager io = new IOManager();
         ArrayList<String> lines = new ArrayList<>();
+
         for (testDetails td : testList) {
             lines.add(td.user + " 0 0 0 " + td.codes()*2 + " " + td.codes);
         }
+
         io.setFileLines("src/test/testPlayers.txt", lines);
     }
-    public void sortList(ArrayList<testDetails> testList)
-    {
+
+    public void sortList(ArrayList<testDetails> testList) {
         boolean swap = true;
-        while(swap)
-        {
+        while (swap) {
             swap = false;
-            for(int i = 0; i < testList.size()-1; i++)
-            {
-                if(testList.get(i).codes < testList.get(i+1).codes)
-                {
+            for (int i = 0; i < testList.size()-1; i++) {
+                if (testList.get(i).codes < testList.get(i+1).codes) {
                     testDetails tmp = testList.get(i);
                     testList.set(i, testList.get(i+1));
                     testList.set(i+1, tmp);

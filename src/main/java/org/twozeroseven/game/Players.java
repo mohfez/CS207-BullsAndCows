@@ -75,40 +75,33 @@ public class Players {
     }
 
     /**
-     * Show the player the top 10 leaderboard.
+     * Show the player the top 10 in a leaderboard using a list of players.
      */
-    public ArrayList<Player> showLeaderboard() { //to ensure code doesn't break when not testing.
-        return showLeaderboard(new ArrayList<Player>(), false);
-    }
-    public ArrayList<Player> showLeaderboard(ArrayList<Player> custPlayers, boolean emptyCheck) {
-        ArrayList<Player> getTop10 = emptyCheck ? getTop10(emptyCheck) : getTop10(custPlayers);
-        if(getTop10.isEmpty()) {
+    public ArrayList<Player> showLeaderboard(ArrayList<Player> players) {
+        ArrayList<Player> top10 = getTop10(players);
+        if(top10.isEmpty()) {
             System.out.println("No players have set a high score yet. Be the first!");
             return new ArrayList<Player>();
         }
 
+        System.out.println("----------------------------------");
         System.out.println("Leaderboard for the top 10 scorers:");
         System.out.println("Username\t\t\tCodes Deciphered");
 
-        for (Player p : getTop10) {
+        for (Player p : top10) {
             System.out.printf("%-15s\t\t%d\n", p.getUsername().length() > 11 ? p.getUsername().substring(0, 11) + "..." : p.getUsername(), p.getCodesDeciphered());
         }
 
-        return getTop10;
+        for (int i = 0; i < 10 - top10.size(); i++) System.out.println(); // blank spaces
+        System.out.println("----------------------------------");
+        return top10;
     }
 
     /**
-     * @return Gets the top 10 players in the leaderboard.
+     * @return Gets the top 10 players from a list of players.
      */
-    public ArrayList<Player> getTop10(boolean empty) {//for the empty check during testing.
-        return new ArrayList<Player>();
-    }
-    public ArrayList<Player> getTop10(ArrayList<Player> custPlayers) {
-
-        if(!custPlayers.isEmpty()) //for testcases. Otherwise empty.
-            return (ArrayList<Player>) custPlayers.stream().sorted().limit(10).collect(Collectors.toList());
-
-        return (ArrayList<Player>) allPlayers.stream().sorted().limit(10).collect(Collectors.toList());
+    public ArrayList<Player> getTop10(ArrayList<Player> players) {
+        return (ArrayList<Player>) players.stream().sorted().limit(10).collect(Collectors.toList());
     }
 
     /**

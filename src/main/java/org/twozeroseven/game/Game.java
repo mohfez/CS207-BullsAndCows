@@ -32,7 +32,7 @@ public class Game {
         codeWord = requestCode(codeType);
         prevGuess = "";
         undoUsed = false;
-        pattern = Pattern.compile("^(\\w+)\\s+([a-zA-Z\\d]{" + Constants.SECRET_CODE_LENGTH + "})\\s+(WORD|NUMBER)$"); // for caching
+        pattern = Pattern.compile("^(\\w+)\\s+([a-zA-Z\\d]+)\\s+(WORD|NUMBER)$"); // for caching
         io = new IOManager();
         hintsUsed = new HashSet<Integer>();
     }
@@ -49,7 +49,7 @@ public class Game {
         codeWord = requestCode(this.codeType);
         prevGuess = "";
         undoUsed = false;
-        pattern = Pattern.compile("^(\\w+)\\s+([a-zA-Z\\d]{4})\\s+(WORD|NUMBER)$"); // for caching
+        pattern = Pattern.compile("^(\\w+)\\s+([a-zA-Z\\d]+)\\s+(WORD|NUMBER)$"); // for caching
         io = new IOManager();
         hintsUsed = new HashSet<Integer>();
     }
@@ -112,7 +112,7 @@ public class Game {
                 undoGuess();
                 return GameStatus.IN_GAME;
             case "/lb": // leaderboard
-                players.showLeaderboard();
+                players.showLeaderboard(players.getAllPlayers());
                 return GameStatus.IN_GAME;
             case "/hint":
                 if (hintsUsed.size() == Constants.SECRET_CODE_LENGTH) {
