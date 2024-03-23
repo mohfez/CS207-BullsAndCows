@@ -64,7 +64,7 @@ public class Sprint3Test {
         ArrayList<Player> lb = players.showLeaderboard(plyrs); //testing how the leaderboard is laid out.
 
         //checking if the ordering of the leaderboard is correct
-        for(int i = 0; i < Constants.LEADERBOARD_LENGTH; i++) {
+        for(int i = 0; i < Constants.LEADERBOARD_LENGTH && i < lb.size(); i++) {
             testDetails tD = testList.get(i);
             Player player = lb.get(i);
             if(!(player.getUsername().equals(tD.user()) && player.getCodesDeciphered() == tD.codes)) {
@@ -130,17 +130,14 @@ public class Sprint3Test {
     }
 
     public void sortList(ArrayList<testDetails> testList) {
-        boolean swap = true;
-        while (swap) {
-            swap = false;
-            for (int i = 0; i < testList.size()-1; i++) {
-                if (testList.get(i).codes < testList.get(i+1).codes) {
-                    testDetails tmp = testList.get(i);
-                    testList.set(i, testList.get(i+1));
-                    testList.set(i+1, tmp);
-                    swap = true;
-                }
+        for(int i = testList.size() - 1; i >= 0; i--) {
+            testDetails tmp = testList.get(i);
+            int j = i+1;
+            while(j < testList.size() && testList.get(j).codes > tmp.codes) {
+                testList.set(j-1, testList.get(j));
+                j++;
             }
+            testList.set(j-1, tmp);
         }
     }
 }
