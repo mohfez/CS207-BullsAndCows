@@ -119,7 +119,7 @@ public class Game {
                     System.out.println("Used up all the hints.");
                 } else {
                     String hint = getHint();
-                    System.out.printf(hint.isEmpty() ? "You have not entered a guess yet.\n" : "Hint: %s\n", hint);
+                    System.out.printf(hint.isEmpty() ? "You have not entered a guess yet.\n" : hint.equals("_".repeat(Constants.SECRET_CODE_LENGTH)) ? "Cannot give any more hints for this guess.\n" : "Hint: %s\n", hint);
                 }
                 return GameStatus.IN_GAME;
             case "/quit": // quit game
