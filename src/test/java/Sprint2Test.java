@@ -1,3 +1,4 @@
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.twozeroseven.game.*;
 import org.twozeroseven.secret_codes.SecretCode;
@@ -6,9 +7,36 @@ import org.twozeroseven.secret_codes.SecretCodeType;
 import java.io.IOException;
 import java.util.ArrayList;
 
-public class PlayersTest {
+public class Sprint2Test { //Sprint2Test. Keep in mind these have not been altered since Sprint2; I simply overhauled the test classes.
+
+    private static Players players;
+
+    @BeforeAll
+    public static void initialise() {
+        try {
+            players = new Players();
+        } catch (IOException err) {
+            System.out.println("Failed to read from player file: " + err.getMessage());
+        }
+    }
+
     @Test
-    public void fileHandlingPlayerTest() throws IOException { //testing if saving and loading players work correctly
+    public void userStory4_5Test() throws IOException { // testing if fileHandling works exactly as expected
+        Game game = new Game(new Player("test"), SecretCodeType.NUMBER, players); //Game type shouldn't matter here. Number is faster to initialise.
+
+        game.clearSavedGame(); //just so that if 'test' player has a saved game already, it clears it.
+
+        assert(!game.loadGame()) : "loaded a codeword that shouldn't exist"; //load test
+
+        game.playGame("/save"); //testing save function
+        assert(game.loadGame()) : "codeword didn't load";
+
+        game.playGame("/solution"); //should clear the code from save
+        assert(!game.loadGame()) : "loaded a codeword that shouldn't exist";
+    }
+
+    @Test
+    public void userStory7Test() throws IOException { //testing if saving and loading players work correctly
         initialiseTesting();
         Players players = new Players();
         Player player = new Player("test");  //initialising test player#
@@ -20,24 +48,8 @@ public class PlayersTest {
         removeTestPlayer(player); //removing any 'test' player (if they exist)
     }
 
-    public void initialiseTesting() throws IOException {
-        Player player = new Player("test");  //initialising test player#
-        removeTestPlayer(player); //removing any 'test' player (if they exist)
-    }
-
-    public void removeTestPlayer(Player player) throws IOException { //helper to remove the test player from file
-        IOManager io = new IOManager();
-        ArrayList<String> lines = io.getFileLines(Constants.PLAYERS_TXT_FILE);
-        for (int i = lines.size() - 1; i >= 0; i--) {
-            if ("test".equals(lines.get(i).substring(0, 4))) {
-                lines.remove(i);
-            }
-        }
-        io.setFileLines(Constants.PLAYERS_TXT_FILE, lines);
-    }
-
     @Test
-    public void statsTest() throws IOException {
+    public void userStory8_9_10_11_12Test() throws IOException {
         initialiseTesting();
         Players players = new Players();
         Player player = new Player("test");//initialising test player
@@ -80,6 +92,31 @@ public class PlayersTest {
         assert(lineFinder(player).equals("test 3 3 5 3 1")) : "2. invalid statistics";
     }
 
+
+
+
+    //Functions to help with testing. you can ignore these
+
+
+
+
+
+    public void initialiseTesting() throws IOException {
+        Player player = new Player("test");  //initialising test player#
+        removeTestPlayer(player); //removing any 'test' player (if they exist)
+    }
+
+    public void removeTestPlayer(Player player) throws IOException { //helper to remove the test player from file
+        IOManager io = new IOManager();
+        ArrayList<String> lines = io.getFileLines(Constants.PLAYERS_TXT_FILE);
+        for (int i = lines.size() - 1; i >= 0; i--) {
+            if ("test".equals(lines.get(i).substring(0, 4))) {
+                lines.remove(i);
+            }
+        }
+        io.setFileLines(Constants.PLAYERS_TXT_FILE, lines);
+    }
+
     public String lineFinder(Player player) throws IOException { //helper to remove the test player from file
         IOManager io = new IOManager();
         ArrayList<String> lines = io.getFileLines(Constants.PLAYERS_TXT_FILE);
@@ -90,4 +127,5 @@ public class PlayersTest {
         }
         return "";
     }
+
 }
