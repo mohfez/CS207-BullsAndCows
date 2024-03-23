@@ -13,7 +13,7 @@ public class Main {
         try {
             players = new Players();
         } catch (IOException err) {
-            System.out.println("Failed to read from player file");
+            System.out.println("Failed to read from player file: " + err.getMessage());
             return;
         }
 
@@ -29,19 +29,22 @@ public class Main {
         }
 
         while (true) {
-            String choice = io.getInputFromOptions("Please enter if you would like to view your statistics or play a game? (statistics or game)", "Did not receive a valid option. Please enter statistics or game e.g. 'game' (without quotation marks)", new String[] {"statistics", "game"});
+            String choice = io.getInputFromOptions("Please enter if you would like to view your statistics, view the leaderboard or play a game? (statistics, leaderboard or game)", "Did not receive a valid option. Please enter statistics or game e.g. 'game' (without quotation marks)", new String[] {"statistics", "leaderboard", "game"});
             GameStatus status = GameStatus.IN_GAME;
 
             switch (choice) {
                 case "statistics":
                     io.displayStatistics(player);
                     break;
+                case "leaderboard":
+                    players.showLeaderboard(players.getAllPlayers());
+                    break;
                 case "game":
                     String typeInput = io.getInputFromOptions("Please enter the type of game ('word' or 'number') or 'load' to load the stored game", "Did not receive valid option. Please enter word, 'load' or 'number' e.g. 'word' (without quotation marks)", new String[] {"word", "number", "load"});
                     Game game;
                     if (typeInput.equals("load")) {
                         try {
-                            game = new Game(player);
+                            game = new Game(player, players);
                         } catch (IOException err) {
                             status = GameStatus.WORD_FILE_MISSING;
                             break;
@@ -61,13 +64,13 @@ public class Main {
                         }
                     } else {
                         try {
-                            game = new Game(player, SecretCodeType.valueOf(typeInput.toUpperCase()));
+                            game = new Game(player, SecretCodeType.valueOf(typeInput.toUpperCase()), players);
                         } catch (IOException err) {
                             status = GameStatus.WORD_FILE_MISSING;
                             break;
                         }
                     }
-                    System.out.println("Starting game... To save the current game, input /save, to undo a guess, input /undo, to look at solution, input /solution, to quit, /quit");
+                    System.out.println("Starting game... To save the current game, input /save, to view the leaderboard, input /lb, to get a hint, input /hint, to undo a guess, input /undo, to look at solution, input /solution, to quit, /quit");
 
                     while (status == GameStatus.IN_GAME) { // while game hasn't ended
                         String guess = io.getInput("Enter guess:");
