@@ -156,7 +156,7 @@ public class Game {
      * @return Get a hint using the previous guess.
      */
     public String getHint() {
-        if (prevGuess.isEmpty() || prevGuess.length() != codeWord.getDecipheredCode().length()) return "";
+        if (prevGuess.isEmpty()) return "";
         StringBuilder output = new StringBuilder();
         boolean gaveHint = false;
 
@@ -172,6 +172,7 @@ public class Game {
                 output.append('_');
             }
         }
+
         return output.toString();
     }
 

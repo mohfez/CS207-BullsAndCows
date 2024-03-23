@@ -64,7 +64,7 @@ public class Sprint3Test {
         ArrayList<Player> lb = players.showLeaderboard(plyrs); //testing how the leaderboard is laid out.
 
         //checking if the ordering of the leaderboard is correct
-        for(int i = 0; i < 10; i++) {
+        for(int i = 0; i < Constants.LEADERBOARD_LENGTH; i++) {
             testDetails tD = testList.get(i);
             Player player = lb.get(i);
             if(!(player.getUsername().equals(tD.user()) && player.getCodesDeciphered() == tD.codes)) {
