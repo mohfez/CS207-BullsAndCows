@@ -26,4 +26,10 @@
 10. [x] Clean up code - **Mohamed**
 
 ### Sprint 3
-Not available yet
+1. [x] As a player I want to be able to show the solution so I can see a deciphered secret code for a code I can’t decipher - **Lex**
+2. [x] As a player I want to be able to see the top 10 scores for number of successfully deciphered codes so I can see what I need to score to be within the top 10 - **Mohamed and Lex**
+3. [x] As a player I want to be able to get a hint for a letter/number so I can decipher the secret code - **Mohamed**
+4. [x] Change secret code length to 8 in code - **Mohamed**
+5. [x] Get new words with length 8 - **Lex**
+6. [x] Unit tests - **Lex**
+7. [x] Clean up code - **Mohamed**

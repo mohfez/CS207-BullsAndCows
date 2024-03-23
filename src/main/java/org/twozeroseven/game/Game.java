@@ -4,6 +4,7 @@ import org.twozeroseven.secret_codes.*;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -16,35 +17,41 @@ public class Game {
     private boolean undoUsed;
     private final Pattern pattern;
     private final IOManager io;
+    private final Players players;
+    private final HashSet<Integer> hintsUsed;
 
     /**
      * Prepare an instance of a game.
      * @param player The current player.
      */
-    public Game(Player player, SecretCodeType codeType) throws IOException {
+    public Game(Player player, SecretCodeType codeType, Players players) throws IOException {
         currentPlayer = player;
         currentPlayer.incrementCodesAttempted();
         this.codeType = codeType;
+        this.players = players;
         codeWord = requestCode(codeType);
         prevGuess = "";
         undoUsed = false;
-        pattern = Pattern.compile("^(\\w+)\\s+([a-zA-Z\\d]{4})\\s+(WORD|NUMBER)$"); // for caching
+        pattern = Pattern.compile("^(\\w+)\\s+([a-zA-Z\\d]+)\\s+(WORD|NUMBER)$"); // for caching
         io = new IOManager();
+        hintsUsed = new HashSet<Integer>();
     }
 
     /**
      * Prepare an instance of a game.
-     * @param player
-     * @throws IOException
+     * @param player The current player.
+     * @throws IOException Failed to load code.
      */
-    public Game(Player player) throws IOException {
+    public Game(Player player, Players players) throws IOException {
         currentPlayer = player;
         this.codeType = SecretCodeType.WORD;
+        this.players = players;
         codeWord = requestCode(this.codeType);
         prevGuess = "";
         undoUsed = false;
-        pattern = Pattern.compile("^(\\w+)\\s+([a-zA-Z\\d]{4})\\s+(WORD|NUMBER)$"); // for caching
+        pattern = Pattern.compile("^(\\w+)\\s+([a-zA-Z\\d]+)\\s+(WORD|NUMBER)$"); // for caching
         io = new IOManager();
+        hintsUsed = new HashSet<Integer>();
     }
 
     /**
@@ -105,8 +112,16 @@ public class Game {
                 undoGuess();
                 return GameStatus.IN_GAME;
             case "/lb": // leaderboard
-                System.out.println("Not implemented yet.");
-                break;
+                players.showLeaderboard(players.getAllPlayers());
+                return GameStatus.IN_GAME;
+            case "/hint":
+                if (hintsUsed.size() == Constants.SECRET_CODE_LENGTH) {
+                    System.out.println("Used up all the hints.");
+                } else {
+                    String hint = getHint();
+                    System.out.printf(hint.isEmpty() ? "You have not entered a guess yet.\n" : "Hint: %s\n", hint);
+                }
+                return GameStatus.IN_GAME;
             case "/quit": // quit game
                 System.out.println("Quitting game...");
                 return GameStatus.QUIT;
@@ -138,6 +153,30 @@ public class Game {
     }
 
     /**
+     * @return Get a hint using the previous guess.
+     */
+    public String getHint() {
+        if (prevGuess.isEmpty()) return "";
+        StringBuilder output = new StringBuilder();
+        boolean gaveHint = false;
+
+        for (int i = 0; i < codeWord.getDecipheredCode().length(); i++) {
+            char prevGuessChar = prevGuess.charAt(i);
+            char secretWordChar = codeWord.getDecipheredCode().charAt(i);
+
+            if (!gaveHint && !hintsUsed.contains(i) && prevGuessChar != secretWordChar) {
+                output.append(secretWordChar);
+                hintsUsed.add(i);
+                gaveHint = true;
+            } else {
+                output.append('_');
+            }
+        }
+
+        return output.toString();
+    }
+
+    /**
      * Saves the user's secret code to a file
      */
     public void saveGame() throws IOException {
@@ -165,16 +204,15 @@ public class Game {
         System.out.println("Saved game successfully...");
     }
 
-
     /**
      * Is the guess made by the user valid?
      * @param guess The guess.
      * @return Whether it's valid or not.
      */
     public boolean isGuessValid(String guess) {
-        // guess must be 4 chars long
-        if (guess.length() != 4) {
-            System.out.println("invalid length. Guess must be length 4");
+        // guess must be x chars long
+        if (guess.length() != Constants.SECRET_CODE_LENGTH) {
+            System.out.printf("invalid length. Guess must be length %s\n", Constants.SECRET_CODE_LENGTH);
             return false;
         }
 
@@ -240,8 +278,9 @@ public class Game {
     /**
      * Show solution.
      */
-    public void showSolution() {
+    public String showSolution() {
         System.out.printf("The secret code word was: %s\n", codeWord.getDecipheredCode());
+        return codeWord.getDecipheredCode();
     }
 
     /**

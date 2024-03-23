@@ -1,16 +1,17 @@
 package org.twozeroseven.game;
 
 import java.io.*;
+import java.sql.Array;
 import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 public class Players {
-    private ArrayList<Player> allPlayers;
+    private final ArrayList<Player> allPlayers;
 
-    private IOManager io;
+    private final IOManager io;
 
     /**
      * Prepare an instance of Players
@@ -25,7 +26,7 @@ public class Players {
      * @param file The file location.
      * @return The players found in the file
      */
-    private ArrayList<Player> getPlayersFromFile(String file) throws IOException {
+    public ArrayList<Player> getPlayersFromFile(String file) throws IOException {
         ArrayList<String> lines = io.getFileLines(file);
         // simple regex to validate that the strings end in 5 whole numbers, and takes any continuous word character at the start as the username
         Pattern pattern = Pattern.compile("^(\\w+)\\s+([+-]?\\d+)\\s+([+-]?\\d+)\\s+([+-]?\\d+)\\s+([+-]?\\d+)\\s+([+-]?\\d+)$");
@@ -60,6 +61,7 @@ public class Players {
             usernames.add(player.getUsername());
             players.add(player);
         }
+
         return players;
     }
 
@@ -68,6 +70,30 @@ public class Players {
      */
     public ArrayList<Player> getAllPlayers() {
         return allPlayers;
+    }
+
+    /**
+     * Show the player the top scorers in a leaderboard using a list of players.
+     */
+    public ArrayList<Player> showLeaderboard(ArrayList<Player> players) {
+        if (players.isEmpty()) {
+            System.out.println("No players have set a high score yet. Be the first!");
+            return new ArrayList<Player>();
+        }
+
+        ArrayList<Player> lb = (ArrayList<Player>) players.stream().sorted().limit(Constants.LEADERBOARD_LENGTH).collect(Collectors.toList());
+        System.out.println("----------------------------------");
+        System.out.printf("Leaderboard for the top %d scorers:\n", Constants.LEADERBOARD_LENGTH);
+        System.out.println("Username\t\t\tCodes Deciphered");
+
+        for (Player p : lb) {
+            System.out.printf("%-15s\t\t%d\n", p.getUsername().length() > 11 ? p.getUsername().substring(0, 11) + "..." : p.getUsername(), p.getCodesDeciphered());
+        }
+
+        for (int i = 0; i < Constants.LEADERBOARD_LENGTH - lb.size(); i++) System.out.println(); // blank spaces
+        System.out.println("----------------------------------");
+
+        return lb;
     }
 
     /**
