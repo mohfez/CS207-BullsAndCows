@@ -26,8 +26,6 @@ public class Players {
      * @param file The file location.
      * @return The players found in the file
      */
-
-    //made public for the timeBeing to test fetching from a file.
     public ArrayList<Player> getPlayersFromFile(String file) throws IOException {
         ArrayList<String> lines = io.getFileLines(file);
         // simple regex to validate that the strings end in 5 whole numbers, and takes any continuous word character at the start as the username
@@ -75,26 +73,27 @@ public class Players {
     }
 
     /**
-     * Show the player the top 10 in a leaderboard using a list of players.
+     * Show the player the top scorers in a leaderboard using a list of players.
      */
     public ArrayList<Player> showLeaderboard(ArrayList<Player> players) {
-        ArrayList<Player> top10 = (ArrayList<Player>) players.stream().sorted().limit(10).collect(Collectors.toList());
-        if(top10.isEmpty()) {
+        if (players.isEmpty()) {
             System.out.println("No players have set a high score yet. Be the first!");
             return new ArrayList<Player>();
         }
 
+        ArrayList<Player> lb = (ArrayList<Player>) players.stream().sorted().limit(Constants.LEADERBOARD_LENGTH).collect(Collectors.toList());
         System.out.println("----------------------------------");
-        System.out.println("Leaderboard for the top 10 scorers:");
+        System.out.printf("Leaderboard for the top %d scorers:\n", Constants.LEADERBOARD_LENGTH);
         System.out.println("Username\t\t\tCodes Deciphered");
 
-        for (Player p : top10) {
+        for (Player p : lb) {
             System.out.printf("%-15s\t\t%d\n", p.getUsername().length() > 11 ? p.getUsername().substring(0, 11) + "..." : p.getUsername(), p.getCodesDeciphered());
         }
 
-        for (int i = 0; i < 10 - top10.size(); i++) System.out.println(); // blank spaces
+        for (int i = 0; i < Constants.LEADERBOARD_LENGTH - lb.size(); i++) System.out.println(); // blank spaces
         System.out.println("----------------------------------");
-        return top10;
+
+        return lb;
     }
 
     /**
